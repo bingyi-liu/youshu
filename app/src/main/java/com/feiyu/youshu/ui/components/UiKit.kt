@@ -105,9 +105,9 @@ fun ScreenHeader(
                 style = if (primary) {
                     MaterialTheme.typography.titleLarge          // 22sp
                 } else {
-                    MaterialTheme.typography.titleLarge.copy(    // 次级页 20sp
-                        fontSize = 20.sp,
-                        lineHeight = 26.sp,
+                    MaterialTheme.typography.titleLarge.copy(    // 次级页 22sp
+                        fontSize = 22.sp,
+                        lineHeight = 28.sp,
                         letterSpacing = 0.2.sp,
                     )
                 },

@@ -176,6 +176,11 @@ class ScreenshotTest {
     }
 
     @Test
+    fun entrySheet() = shoot("10-entry", Tab.GIFT) {
+        EntrySheetPreview()
+    }
+
+    @Test
     fun detail() = shoot("09-detail", Tab.GIFT) {
         com.feiyu.youshu.ui.detail.EntryDetailContentForPreview(
             entry = SampleData.entries.first { it.images.isNotEmpty() || it.occasion != null },
@@ -197,4 +202,19 @@ class ScreenshotTest {
             message = null,
         )
     }
+}
+
+/** 记一笔弹层的预览包装（截图用，不依赖 ViewModel） */
+@androidx.compose.runtime.Composable
+fun EntrySheetPreview() {
+    com.feiyu.youshu.ui.entry.EntrySheetBody(
+        state = com.feiyu.youshu.ui.entry.EntrySheetViewModel.FormState(
+            amountText = "1000",
+            person = "张三",
+            occasion = "结婚",
+            kind = com.feiyu.youshu.domain.Kind.GIFT_IN,
+            note = "大学同学",
+        ),
+        actions = com.feiyu.youshu.ui.entry.EntrySheetActions(),
+    )
 }
