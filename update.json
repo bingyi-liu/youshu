@@ -2,7 +2,7 @@
   "versionCode": 110000,
   "versionName": "1.0.0",
   "downloadUrl": "https://gitee.com/liubingyi_frank/youshu/releases/download/v1.0.0/youshu-1.0.0.apk",
-  "sha256": "7eda3503f0fa2c41c0403816a24dd5b578533a735f857f93124c9ca5c1be7cbc",
+  "sha256": "a677f4361ca50613bd048f7dd29e392964a1e3e0c639c76130d901693a919c56",
   "size": 12118676,
   "changelog": "首个正式版本\n1. 人情往来：收送记录、事由分类、按人汇总、多维度统计\n2. 借贷记录：借出借入、部分还款、逾期提醒、余额明细\n3. 凭证图片、ZIP 本地备份、深色模式、检查更新",
   "forceUpdate": false

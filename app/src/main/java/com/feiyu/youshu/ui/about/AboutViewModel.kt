@@ -40,7 +40,11 @@ class AboutViewModel @Inject constructor(
         _state.update { it.copy(checking = true, result = null, message = null) }
         viewModelScope.launch {
             val checker = UpdateChecker(
-                fetch = { url -> runCatching { updater.httpGet(url) }.getOrNull() },
+                fetch = { url ->
+                    // 加时间戳绕过 Gitee raw 的 CDN 缓存，保证发版后立即可查到
+                    val sep = if (url.contains('?')) '&' else '?'
+                    runCatching { updater.httpGet("$url${sep}t=${System.currentTimeMillis()}") }.getOrNull()
+                },
                 currentVersionCode = BuildConfig.VERSION_CODE,
             )
             val result = runCatching { checker.check() }
