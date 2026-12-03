@@ -1,5 +1,8 @@
 package com.feiyu.youshu.ui.components
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.window.Dialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -166,27 +169,87 @@ private fun CustomRangeDialog(
     onDismiss: () -> Unit,
     onConfirm: (DateRange) -> Unit,
 ) {
+    val today = LocalDate.now()
     val state = rememberDateRangePickerState(
         initialSelectedStartDateMillis = initial.start
             ?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli(),
         initialSelectedEndDateMillis = initial.end
             ?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli(),
     )
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(onClick = {
-                val s = state.selectedStartDateMillis?.let {
-                    Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
+
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(22.dp))
+                .background(MaterialTheme.colorScheme.surface)
+                .padding(vertical = 16.dp),
+        ) {
+            Text(
+                "自定义时间范围",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(horizontal = 20.dp),
+            )
+            Spacer(Modifier.height(12.dp))
+
+            // 快捷：本月 / 近三月 / 本年
+            Row(
+                modifier = Modifier.padding(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                listOf(
+                    "本月" to DateRange(today.withDayOfMonth(1), today),
+                    "近三月" to DateRange(today.minusMonths(3), today),
+                    "本年" to DateRange(today.withDayOfYear(1), today),
+                ).forEach { (label, r) ->
+                    Text(
+                        label,
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(9.dp))
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                            .clickable { onConfirm(r) }
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                    )
                 }
-                val e = state.selectedEndDateMillis?.let {
-                    Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
-                }
-                onConfirm(DateRange(s, e))
-            }) { Text("确定") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
-    ) {
-        DateRangePicker(state = state)
+            }
+            Spacer(Modifier.height(6.dp))
+
+            // 区间选择
+            DateRangePicker(
+                state = state,
+                modifier = Modifier.padding(horizontal = 8.dp),
+                title = null,
+                headline = null,
+                showModeToggle = false,
+                colors = androidx.compose.material3.DatePickerDefaults.colors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    selectedDayContainerColor = MaterialTheme.colorScheme.primary,
+                    selectedDayContentColor = Color.White,
+                    todayDateBorderColor = MaterialTheme.colorScheme.primary,
+                    todayContentColor = MaterialTheme.colorScheme.primary,
+                ),
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                TextButton(onClick = onDismiss) { Text("取消") }
+                TextButton(onClick = {
+                    val s = state.selectedStartDateMillis?.let {
+                        Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
+                    }
+                    val e = state.selectedEndDateMillis?.let {
+                        Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
+                    }
+                    if (s != null) onConfirm(DateRange(s, e ?: s)) else onDismiss()
+                }) { Text("确定") }
+            }
+        }
     }
 }

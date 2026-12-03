@@ -49,10 +49,15 @@ fun AppRoot() {
             YouShuBottomBar(
                 current = currentTab,
                 onSelect = { tab ->
-                    nav.navigate(tab.route) {
-                        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
+                    // 若当前停留在该 tab 的子页面（如「事由管理」），先退回 tab 根，
+                    // 否则 restoreState 会把子页面一并恢复回来。
+                    val popped = nav.popBackStack(tab.route, inclusive = false)
+                    if (!popped) {
+                        nav.navigate(tab.route) {
+                            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
                     }
                 },
                 onAdd = {
