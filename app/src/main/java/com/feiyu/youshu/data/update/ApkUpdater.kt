@@ -33,19 +33,39 @@ class ApkUpdater @Inject constructor(
 ) {
     private val dir: File get() = File(context.cacheDir, "updates").apply { mkdirs() }
 
-    /** 极简 HTTP GET（零依赖，用于读 update.json） */
-    fun httpGet(url: String, timeoutMs: Int = 8000): String? {
+    /**
+     * 极简 HTTP GET（零依赖，用于读 update.json）。
+     * 手动跟随重定向：Gitee 的 raw 链接会 302 到 raw.giteeusercontent.com，
+     * 跨域时 HttpURLConnection 的自动跟随并不可靠。
+     */
+    fun httpGet(url: String, timeoutMs: Int = 10000, depth: Int = 0): String? {
+        if (depth > 4) return null
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = timeoutMs
             readTimeout = timeoutMs
-            instanceFollowRedirects = true
+            instanceFollowRedirects = false
             setRequestProperty("User-Agent", "YouShu-Updater")
         }
         return try {
-            if (conn.responseCode !in 200..299) null
-            else conn.inputStream.bufferedReader().use { it.readText() }
+            when (val code = conn.responseCode) {
+                in 200..299 -> conn.inputStream.bufferedReader().use { it.readText() }
+                in 300..399 -> {
+                    val location = conn.getHeaderField("Location") ?: return null
+                    val next = if (location.startsWith("http")) location
+                    else URL(URL(url), location).toString()
+                    conn.disconnect()
+                    return httpGet(next, timeoutMs, depth + 1)
+                }
+                else -> {
+                    android.util.Log.w("ApkUpdater", "HTTP $code for $url")
+                    null
+                }
+            }
+        } catch (e: Exception) {
+            android.util.Log.w("ApkUpdater", "GET failed: ${e.message}", e)
+            null
         } finally {
-            conn.disconnect()
+            runCatching { conn.disconnect() }
         }
     }
 
