@@ -213,12 +213,12 @@ private fun LoanLedger(
                 var confirm by remember { mutableStateOf(false) }
                 val incoming = entry.kind == Kind.LEND_IN || entry.kind == Kind.REPAY_RECEIVED
                 val overdue = entry.dueDate?.let { !incoming && it.isBefore(today) } ?: false
-                val dueText = entry.dueDate?.let { d -> "${d.year}-${d.monthValue}-${d.dayOfMonth}" }
                 LedgerRow(
                     title = entry.person,
                     kindLabel = entry.kind.label,
                     outgoing = isMoneyOut(entry.kind),
-                    occasion = dueText,
+                    // 应还日期不再占位显示，只保留「逾期」红标；事由照常显示
+                    occasion = entry.occasion,
                     amountCents = entry.amountCents,
                     onClick = { onOpenDetail(entry) },
                     onEdit = { onEdit(entry) },

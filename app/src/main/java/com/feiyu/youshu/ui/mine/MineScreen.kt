@@ -177,7 +177,16 @@ fun MineContent(
                         title = "导入备份",
                         subtitle = "从 ZIP 恢复，按记录 id 覆盖",
                         onClick = {
-                            importLauncher.launch(arrayOf("application/zip", "application/octet-stream"))
+                            // 厂商文件管理器对 zip 的 MIME 上报不统一：
+                            // Windows 传过来的常是 application/x-zip-compressed，
+                            // 只过滤 application/zip 会让备份包在选择器里被置灰、选不中。
+                            importLauncher.launch(
+                                arrayOf(
+                                    "application/zip",
+                                    "application/x-zip-compressed",
+                                    "application/octet-stream",
+                                ),
+                            )
                         },
                     )
                     HorizontalDivider(
