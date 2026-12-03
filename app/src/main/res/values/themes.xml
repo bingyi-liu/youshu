@@ -1,4 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.YouShu" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.YouShu" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_bg</item>
+
+        <!--
+          状态栏：浅色底 + 深色图标。
+          targetSdk 35 在 Android 15 上强制 edge-to-edge，状态栏变透明，
+          会露出 windowBackground（浅色）；若 windowLightStatusBar 保持默认 false，
+          图标就是白色 —— 白字落在浅色底上，时间/电量等于消失。
+        -->
+        <item name="android:statusBarColor">@color/window_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
 </resources>

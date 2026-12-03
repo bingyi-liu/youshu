@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      深色模式必须翻转图标颜色：
+      否则 windowLightStatusBar 仍为 true 会给深色图标，落在深色背景上同样不可见。
+    -->
+    <style name="Theme.YouShu" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_bg_dark</item>
+        <item name="android:statusBarColor">@color/window_bg_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
