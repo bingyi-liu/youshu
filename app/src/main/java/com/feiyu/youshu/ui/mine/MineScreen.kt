@@ -32,6 +32,8 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.outlined.Restore
+import com.feiyu.youshu.ui.components.ConfirmDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -259,17 +261,17 @@ fun MineContent(
     }
 
     confirmImport?.let { uri ->
-        AlertDialog(
-            onDismissRequest = { confirmImport = null },
-            title = { Text("导入备份？") },
-            text = { Text("将按记录 id 覆盖现有数据，不可撤销") },
-            confirmButton = {
-                TextButton(onClick = {
-                    onImport(uri)
-                    confirmImport = null
-                }) { Text("导入") }
+        ConfirmDialog(
+            icon = Icons.Outlined.Restore,
+            title = "导入备份？",
+            message = "将按记录 id 覆盖现有数据，此操作不可撤销",
+            confirmText = "导入",
+            destructive = true,
+            onConfirm = {
+                onImport(uri)
+                confirmImport = null
             },
-            dismissButton = { TextButton(onClick = { confirmImport = null }) { Text("取消") } },
+            onDismiss = { confirmImport = null },
         )
     }
 }

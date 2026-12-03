@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -44,18 +45,14 @@ import java.time.YearMonth
  * - 星期表头跟随系统 Locale（中文机型上也不一定是中文）
  * - 默认 Dialog 宽度下 7 列会被压扁
  */
+/** 月历内核：年月切换 + 中文星期表头 + 7 列网格，单日/范围共用 */
 @Composable
-internal fun CompactRangeCalendar(
-    start: LocalDate?,
-    end: LocalDate?,
-    onPick: (LocalDate) -> Unit,
+private fun MonthGrid(
+    month: YearMonth,
+    onMonthChange: (YearMonth) -> Unit,
     modifier: Modifier = Modifier,
+    cell: @Composable (LocalDate) -> Unit,
 ) {
-    val today = LocalDate.now()
-    var month by remember {
-        mutableStateOf(YearMonth.from(start ?: today))
-    }
-
     Column(modifier.fillMaxWidth()) {
         // 年月切换
         Row(
@@ -68,7 +65,7 @@ internal fun CompactRangeCalendar(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .clip(CircleShape)
-                    .clickable { month = month.minusMonths(1) }
+                    .clickable { onMonthChange(month.minusMonths(1)) }
                     .padding(8.dp)
                     .size(20.dp),
             )
@@ -86,13 +83,13 @@ internal fun CompactRangeCalendar(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .clip(CircleShape)
-                    .clickable { month = month.plusMonths(1) }
+                    .clickable { onMonthChange(month.plusMonths(1)) }
                     .padding(8.dp)
                     .size(20.dp),
             )
         }
 
-        // 星期表头（周一开头，中文）
+        // 中文星期表头（周一开头）
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp)) {
             listOf("一", "二", "三", "四", "五", "六", "日").forEach { w ->
                 Text(
@@ -106,12 +103,10 @@ internal fun CompactRangeCalendar(
             }
         }
 
-        // 日期网格：固定 6 行，避免切换月份时高度跳动
         val firstOfMonth = month.atDay(1)
         val lead = firstOfMonth.dayOfWeek.value - 1        // 周一 = 0
         val daysInMonth = month.lengthOfMonth()
-        val cells = lead + daysInMonth
-        val rows = if (cells <= 35) 5 else 6
+        val rows = if (lead + daysInMonth <= 35) 5 else 6
 
         for (row in 0 until rows) {
             Row(
@@ -123,16 +118,9 @@ internal fun CompactRangeCalendar(
                     if (index < 0 || index >= daysInMonth) {
                         Box(Modifier.weight(1f).aspectRatio(1f))
                     } else {
-                        val date = month.atDay(index + 1)
-                        DayCell(
-                            date = date,
-                            isStart = date == start,
-                            isEnd = date == end,
-                            inRange = start != null && end != null && date > start && date < end,
-                            isToday = date == today,
-                            onClick = { onPick(date) },
-                            modifier = Modifier.weight(1f),
-                        )
+                        Box(Modifier.weight(1f).aspectRatio(1f).padding(2.dp)) {
+                            cell(month.atDay(index + 1))
+                        }
                     }
                 }
             }
@@ -140,59 +128,95 @@ internal fun CompactRangeCalendar(
     }
 }
 
+/** 范围选择月历 */
+@Composable
+internal fun CompactRangeCalendar(
+    start: LocalDate?,
+    end: LocalDate?,
+    onPick: (LocalDate) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val today = LocalDate.now()
+    var month by remember { mutableStateOf(YearMonth.from(start ?: today)) }
+
+    MonthGrid(month, { month = it }, modifier) { date ->
+        DayCell(
+            date = date,
+            selected = date == start || date == end,
+            inRange = start != null && end != null && date > start && date < end,
+            isToday = date == today,
+            onClick = { onPick(date) },
+        )
+    }
+}
+
+/** 单日选择月历 */
+@Composable
+internal fun CompactSingleCalendar(
+    selected: LocalDate?,
+    onPick: (LocalDate) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val today = LocalDate.now()
+    var month by remember { mutableStateOf(YearMonth.from(selected ?: today)) }
+
+    MonthGrid(month, { month = it }, modifier) { date ->
+        DayCell(
+            date = date,
+            selected = date == selected,
+            inRange = false,
+            isToday = date == today,
+            onClick = { onPick(date) },
+        )
+    }
+}
+
 @Composable
 private fun DayCell(
     date: LocalDate,
-    isStart: Boolean,
-    isEnd: Boolean,
+    selected: Boolean,
     inRange: Boolean,
     isToday: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val primary = MaterialTheme.colorScheme.primary
     val primaryContainer = MaterialTheme.colorScheme.primaryContainer
 
+    // 选中态用圆形（与 App 其他圆形元素一致），区间内用小圆角连成条
+    val shape = if (selected) CircleShape else RoundedCornerShape(6.dp)
+
     Box(
-        modifier = modifier
-            .aspectRatio(1f)
-            .padding(2.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(1f)
-                .clip(RoundedCornerShape(9.dp))
-                .background(
-                    when {
-                        isStart || isEnd -> primary
-                        inRange -> primaryContainer
-                        else -> Color.Transparent
-                    },
-                )
-                .then(
-                    if (isToday && !isStart && !isEnd) {
-                        Modifier.border(1.dp, primary, RoundedCornerShape(9.dp))
-                    } else {
-                        Modifier
-                    },
-                )
-                .clickable(onClick = onClick),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                date.dayOfMonth.toString(),
-                fontSize = 14.sp,
-                fontFamily = AppFontFamily,
-                fontWeight = if (isStart || isEnd) FontWeight.SemiBold else FontWeight.Normal,
-                color = when {
-                    isStart || isEnd -> Color.White
-                    inRange -> primary
-                    isToday -> primary
-                    else -> MaterialTheme.colorScheme.onSurface
+        modifier = Modifier
+            .fillMaxSize()
+            .clip(shape)
+            .background(
+                when {
+                    selected -> primary
+                    inRange -> primaryContainer
+                    else -> Color.Transparent
                 },
             )
-        }
+            .then(
+                if (isToday && !selected) {
+                    Modifier.border(1.dp, primary, CircleShape)
+                } else {
+                    Modifier
+                },
+            )
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            date.dayOfMonth.toString(),
+            fontSize = 14.sp,
+            fontFamily = AppFontFamily,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            color = when {
+                selected -> Color.White
+                inRange -> primary
+                isToday -> primary
+                else -> MaterialTheme.colorScheme.onSurface
+            },
+        )
     }
 }

@@ -15,13 +15,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
+import com.feiyu.youshu.ui.components.CompactSingleCalendar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,13 +39,11 @@ import com.feiyu.youshu.ui.theme.AppFontFamily
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
-import java.time.ZoneOffset
 
 /**
  * 日期选择面板：
  * 顶部「今天 / 昨天 / 前天」快捷，下方紧凑月历。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuickDateDialog(
     initial: LocalDate?,
@@ -57,26 +52,27 @@ fun QuickDateDialog(
     title: String = "选择日期",
 ) {
     val today = LocalDate.now()
-    val pickerState = rememberDatePickerState(
-        initialSelectedDateMillis = (initial ?: today)
-            .atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
-    )
+    var picked by remember { mutableStateOf(initial ?: today) }
 
-    Dialog(onDismissRequest = onDismiss) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+    ) {
         Column(
             Modifier
-                .fillMaxWidth()
+                .fillMaxWidth(0.94f)
                 .clip(RoundedCornerShape(22.dp))
                 .background(MaterialTheme.colorScheme.surface)
-                .padding(vertical = 16.dp),
+                .padding(vertical = 14.dp),
         ) {
             Text(
                 title,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
+                fontFamily = AppFontFamily,
                 modifier = Modifier.padding(horizontal = 20.dp),
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
 
             // 快捷
             Row(
@@ -86,39 +82,25 @@ fun QuickDateDialog(
                 listOf("今天" to 0L, "昨天" to 1L, "前天" to 2L).forEach { (label, back) ->
                     val d = today.minusDays(back)
                     QuickChip(label) {
+                        picked = d
                         onConfirm(d)
                     }
                 }
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
 
-            DatePicker(
-                state = pickerState,
-                modifier = Modifier.padding(horizontal = 8.dp),
-                title = null,
-                headline = null,
-                showModeToggle = false,
-                colors = DatePickerDefaults.colors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    selectedDayContainerColor = MaterialTheme.colorScheme.primary,
-                    selectedDayContentColor = androidx.compose.ui.graphics.Color.White,
-                    todayDateBorderColor = MaterialTheme.colorScheme.primary,
-                    todayContentColor = MaterialTheme.colorScheme.primary,
-                ),
+            CompactSingleCalendar(
+                selected = picked,
+                onPick = { picked = it },
+                modifier = Modifier.padding(horizontal = 10.dp),
             )
 
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
                 horizontalArrangement = Arrangement.End,
             ) {
                 TextButton(onClick = onDismiss) { Text("取消") }
-                TextButton(onClick = {
-                    pickerState.selectedDateMillis?.let {
-                        onConfirm(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate())
-                    } ?: onDismiss()
-                }) { Text("确定") }
+                TextButton(onClick = { onConfirm(picked) }) { Text("确定") }
             }
         }
     }
