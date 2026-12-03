@@ -1,8 +1,7 @@
-// CI 环境（GitHub Actions 会设置 CI=true）直连官方源；
-// 本地开发走阿里云镜像，避免国内网络波动。
-val isCi = System.getenv("CI") != null
-
+// CI 环境（GitHub Actions 设置 CI=true）直连官方源；
+// 本地开发走阿里云镜像，规避国内网络波动。
 pluginManagement {
+    val isCi = System.getenv("CI") != null
     repositories {
         if (!isCi) {
             maven("https://maven.aliyun.com/repository/google")
@@ -16,6 +15,7 @@ pluginManagement {
 }
 
 dependencyResolutionManagement {
+    val isCi = System.getenv("CI") != null
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         if (!isCi) {
