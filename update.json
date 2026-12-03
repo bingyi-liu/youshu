@@ -1,7 +1,7 @@
 {
   "versionCode": 10000,
   "versionName": "1.0.0",
-  "downloadUrl": "https://github.com/LouBii/youshu/releases/download/v1.0.0/youshu-1.0.0.apk",
+  "downloadUrl": "https://github.com/bingyi-liu/youshu/releases/download/v1.0.0/youshu-1.0.0.apk",
   "sha256": "",
   "size": 0,
   "changelog": "首个正式版本\n1. 人情往来：收送记录、事由分类、按人汇总、多维度统计\n2. 借贷记录：借出借入、部分还款、逾期提醒、余额明细\n3. 凭证图片、ZIP 备份、深色模式、检查更新",

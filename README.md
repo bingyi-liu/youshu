@@ -14,14 +14,14 @@
 
 <br/>
 
-<a href="https://github.com/LouBii/youshu/releases/latest">
+<a href="https://github.com/bingyi-liu/youshu/releases/latest">
   <img src="https://img.shields.io/badge/下载%20APK-4CAF50?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" height="56"/>
 </a>
 
 <br/>
 <br/>
 
-[📦 最新版本](../../releases/latest) · [🐛 问题反馈](../../issues) · [🌐 项目主页](https://gitee.com/LouBii/youshu)
+[📦 最新版本](../../releases/latest) · [🐛 问题反馈](../../issues) · [🌐 项目主页](https://gitee.com/liubingyi_frank/youshu)
 
 </div>
 
@@ -128,7 +128,7 @@
 
 ```bash
 # 环境要求：JDK 17+、Android SDK 35
-git clone https://github.com/LouBii/youshu.git
+git clone https://github.com/bingyi-liu/youshu.git
 cd youshu
 
 # 配置 SDK 路径
@@ -171,7 +171,7 @@ versionName=1.0.0
 {
   "versionCode": 10000,
   "versionName": "1.0.0",
-  "downloadUrl": "https://github.com/LouBii/youshu/releases/download/v1.0.0/youshu.apk",
+  "downloadUrl": "https://github.com/bingyi-liu/youshu/releases/download/v1.0.0/youshu.apk",
   "sha256": "",
   "size": 12000000,
   "changelog": "首个正式版本",

@@ -23,13 +23,13 @@ package com.feiyu.youshu.data.update
 object UpdateConfig {
 
     /** Gitee 账号名 */
-    const val GITEE_OWNER = "LouBii"
+    const val GITEE_OWNER = "liubingyi_frank"
 
     /** Gitee 仓库名 */
     const val GITEE_REPO = "youshu"
 
     /** GitHub 账号名（兜底） */
-    const val GITHUB_OWNER = "LouBii"
+    const val GITHUB_OWNER = "bingyi-liu"
 
     /** GitHub 仓库名（兜底） */
     const val GITHUB_REPO = "youshu"
