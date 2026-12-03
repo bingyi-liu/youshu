@@ -407,7 +407,7 @@ fun AboutContentForPreview() {
                 Text("往来有数", fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "版本 1.3.0",
+                    "版本 ${com.feiyu.youshu.BuildConfig.VERSION_NAME}",
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

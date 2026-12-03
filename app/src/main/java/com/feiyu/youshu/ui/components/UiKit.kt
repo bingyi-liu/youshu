@@ -102,12 +102,15 @@ fun ScreenHeader(
         Column(Modifier.weight(1f)) {
             Text(
                 title,
-                style = if (primary) MaterialTheme.typography.titleLarge
-                else MaterialTheme.typography.titleLarge.copy(
-                    fontSize = 32.sp,
-                    lineHeight = 32.sp,
-                    letterSpacing = 0.5.sp,
-                ),
+                style = if (primary) {
+                    MaterialTheme.typography.titleLarge          // 22sp
+                } else {
+                    MaterialTheme.typography.titleLarge.copy(    // 次级页 20sp
+                        fontSize = 20.sp,
+                        lineHeight = 26.sp,
+                        letterSpacing = 0.2.sp,
+                    )
+                },
             )
             if (subtitle != null) {
                 Text(
