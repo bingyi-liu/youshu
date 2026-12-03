@@ -9,3 +9,7 @@ keystore/
 captures/
 .externalNativeBuild/
 .cxx/
+
+# CI 调试日志
+job.log
+*.log
