@@ -90,7 +90,7 @@ fun LedgerRow(
     showDivider: Boolean = true,
     actions: Boolean = true,
 ) {
-    val iconSize = 32.dp
+    val iconSize = 30.dp
     val iconGap = 10.dp
 
     Column(Modifier.fillMaxWidth()) {
@@ -99,7 +99,7 @@ fun LedgerRow(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(10.dp))
                 .clickable(onClick = onClick)
-                .padding(vertical = 11.dp),
+                .padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             MoneyFlowIcon(outgoing = outgoing, size = iconSize)
@@ -173,7 +173,8 @@ fun LedgerRow(
         if (showDivider) {
             HorizontalDivider(
                 modifier = Modifier.padding(start = iconSize + iconGap),
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                thickness = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant,
             )
         }
     }

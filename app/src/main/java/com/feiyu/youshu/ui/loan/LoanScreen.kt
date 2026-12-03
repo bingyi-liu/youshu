@@ -20,7 +20,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -67,6 +66,7 @@ import com.feiyu.youshu.ui.theme.EntryAmountStyle
 @Composable
 fun LoanScreen(
     onEditEntry: (Entry) -> Unit,
+    onOpenDetail: (Entry) -> Unit = {},
     onOpenPerson: (String) -> Unit = {},
     vm: LoanViewModel = hiltViewModel(),
 ) {
@@ -80,6 +80,7 @@ fun LoanScreen(
         onSelectKind = vm::setKind,
         onClearKinds = vm::clearKinds,
         onEditEntry = onEditEntry,
+        onOpenDetail = onOpenDetail,
         onDelete = vm::delete,
         onOpenPerson = onOpenPerson,
     )
@@ -95,6 +96,7 @@ fun LoanContent(
     onSelectKind: (Kind) -> Unit,
     onClearKinds: () -> Unit,
     onEditEntry: (Entry) -> Unit,
+    onOpenDetail: (Entry) -> Unit,
     onDelete: (Entry) -> Unit,
     onOpenPerson: (String) -> Unit,
 ) {
@@ -165,7 +167,7 @@ fun LoanContent(
 
         HorizontalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
             if (page == 0) {
-                LoanLedger(state, onEditEntry, onDelete, onOpenPerson)
+                LoanLedger(state, onEditEntry, onOpenDetail, onDelete, onOpenPerson)
             } else {
                 LoanStatsContent(report = state.report, onOpenPerson = onOpenPerson)
             }
@@ -177,6 +179,7 @@ fun LoanContent(
 private fun LoanLedger(
     state: LoanViewModel.LoanUiState,
     onEdit: (Entry) -> Unit,
+    onOpenDetail: (Entry) -> Unit,
     onDelete: (Entry) -> Unit,
     onOpenPerson: (String) -> Unit,
 ) {
@@ -216,22 +219,12 @@ private fun LoanLedger(
                     outgoing = isMoneyOut(entry.kind),
                     occasion = dueText,
                     amountCents = entry.amountCents,
-                    onClick = { onEdit(entry) },
+                    onClick = { onOpenDetail(entry) },
                     onEdit = { onEdit(entry) },
                     onDelete = { confirm = true },
                     onTitleClick = { onOpenPerson(entry.person) },
                     extraTag = if (overdue) {
                         { AlertTag("逾期") }
-                    } else null,
-                    trailingBadge = if (entry.images.isNotEmpty()) {
-                        {
-                            Icon(
-                                Icons.Outlined.Image,
-                                contentDescription = "有凭证",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(13.dp),
-                            )
-                        }
                     } else null,
                 )
                 if (confirm) {

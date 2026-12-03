@@ -20,7 +20,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.AlertDialog
@@ -71,6 +70,7 @@ import com.feiyu.youshu.ui.theme.EntryAmountStyle
 @Composable
 fun GiftScreen(
     onEditEntry: (Entry) -> Unit,
+    onOpenDetail: (Entry) -> Unit = {},
     onOpenPerson: (String) -> Unit = {},
     vm: GiftViewModel = hiltViewModel(),
 ) {
@@ -86,6 +86,7 @@ fun GiftScreen(
         onSelectKind = vm::setKind,
         onClearKinds = vm::clearKinds,
         onEditEntry = onEditEntry,
+        onOpenDetail = onOpenDetail,
         onDelete = vm::delete,
         onOpenPerson = onOpenPerson,
     )
@@ -103,6 +104,7 @@ fun GiftContent(
     onSelectKind: (Kind) -> Unit,
     onClearKinds: () -> Unit,
     onEditEntry: (Entry) -> Unit,
+    onOpenDetail: (Entry) -> Unit,
     onDelete: (Entry) -> Unit,
     onOpenPerson: (String) -> Unit,
 ) {
@@ -188,7 +190,7 @@ fun GiftContent(
             pageSpacing = 0.dp,
         ) { page ->
             if (page == 0) {
-                GiftLedger(state, onEditEntry, onDelete, onOpenPerson)
+                GiftLedger(state, onEditEntry, onOpenDetail, onDelete, onOpenPerson)
             } else {
                 GiftStatsContent(report = state.report, onOpenPerson = onOpenPerson)
             }
@@ -200,6 +202,7 @@ fun GiftContent(
 private fun GiftLedger(
     state: GiftViewModel.GiftUiState,
     onEdit: (Entry) -> Unit,
+    onOpenDetail: (Entry) -> Unit,
     onDelete: (Entry) -> Unit,
     onOpenPerson: (String) -> Unit,
 ) {
@@ -234,20 +237,10 @@ private fun GiftLedger(
                     outgoing = isMoneyOut(entry.kind),
                     occasion = entry.occasion,
                     amountCents = entry.amountCents,
-                    onClick = { onEdit(entry) },
+                    onClick = { onOpenDetail(entry) },
                     onEdit = { onEdit(entry) },
                     onDelete = { confirm = true },
                     onTitleClick = { onOpenPerson(entry.person) },
-                    trailingBadge = if (entry.images.isNotEmpty()) {
-                        {
-                            Icon(
-                                Icons.Outlined.Image,
-                                contentDescription = "有凭证",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(13.dp),
-                            )
-                        }
-                    } else null,
                 )
                 if (confirm) {
                     AlertDialog(

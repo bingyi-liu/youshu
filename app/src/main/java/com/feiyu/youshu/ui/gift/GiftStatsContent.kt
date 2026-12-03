@@ -163,7 +163,9 @@ fun GiftStatsContent(
                                     Text(
                                         "${o.count}笔 · ${formatCents(kotlin.math.abs(o.netCents))}",
                                         fontSize = 11.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontWeight = FontWeight.Medium,
+                                        color = if (o.netCents >= 0) MaterialTheme.colorScheme.primary
+                                        else MaterialTheme.colorScheme.error,
                                     )
                                 }
                             }

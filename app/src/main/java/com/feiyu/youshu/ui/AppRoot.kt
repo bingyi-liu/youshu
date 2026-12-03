@@ -80,6 +80,7 @@ fun AppRoot() {
                         editingEntry = e
                         showEntrySheet = true
                     },
+                    onOpenDetail = { e -> nav.navigate("detail/${e.id}") },
                     onOpenPerson = { name -> nav.navigate("person/${Uri.encode(name)}") },
                 )
             }
@@ -89,6 +90,7 @@ fun AppRoot() {
                         editingEntry = e
                         showEntrySheet = true
                     },
+                    onOpenDetail = { e -> nav.navigate("detail/${e.id}") },
                     onOpenPerson = { name -> nav.navigate("person/${Uri.encode(name)}") },
                 )
             }
@@ -106,6 +108,18 @@ fun AppRoot() {
             }
             composable(Tab.MINE.route) {
                 MineScreen(onOpenAbout = { nav.navigate("about") })
+            }
+            composable(
+                route = "detail/{id}",
+                arguments = listOf(navArgument("id") { type = NavType.LongType }),
+            ) {
+                com.feiyu.youshu.ui.detail.EntryDetailScreen(
+                    onBack = { nav.popBackStack() },
+                    onEdit = { e ->
+                        editingEntry = e
+                        showEntrySheet = true
+                    },
+                )
             }
             composable("about") {
                 com.feiyu.youshu.ui.about.AboutScreen(

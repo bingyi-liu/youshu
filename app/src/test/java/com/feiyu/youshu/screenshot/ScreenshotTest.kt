@@ -94,7 +94,7 @@ class ScreenshotTest {
             onViewChange = {}, onRangeChange = {},
             onTogglePerson = {}, onClearPersons = {},
             onToggleOccasion = {}, onClearOccasions = {},
-            onSelectKind = {}, onClearKinds = {}, onEditEntry = {}, onDelete = {}, onOpenPerson = {},
+            onSelectKind = {}, onClearKinds = {}, onEditEntry = {}, onOpenDetail = {}, onDelete = {}, onOpenPerson = {},
         )
     }
 
@@ -112,7 +112,7 @@ class ScreenshotTest {
             onViewChange = {}, onRangeChange = {},
             onTogglePerson = {}, onClearPersons = {},
             onToggleOccasion = {}, onClearOccasions = {},
-            onSelectKind = {}, onClearKinds = {}, onEditEntry = {}, onDelete = {}, onOpenPerson = {},
+            onSelectKind = {}, onClearKinds = {}, onEditEntry = {}, onOpenDetail = {}, onDelete = {}, onOpenPerson = {},
         )
     }
 
@@ -130,7 +130,7 @@ class ScreenshotTest {
             onViewChange = {}, onRangeChange = {},
             onTogglePerson = {}, onClearPersons = {},
             onToggleOccasion = {}, onClearOccasions = {},
-            onSelectKind = {}, onClearKinds = {}, onEditEntry = {}, onDelete = {}, onOpenPerson = {},
+            onSelectKind = {}, onClearKinds = {}, onEditEntry = {}, onOpenDetail = {}, onDelete = {}, onOpenPerson = {},
         )
     }
 
@@ -145,7 +145,7 @@ class ScreenshotTest {
             ),
             onViewChange = {}, onRangeChange = {},
             onTogglePerson = {}, onClearPersons = {},
-            onSelectKind = {}, onClearKinds = {}, onEditEntry = {}, onDelete = {}, onOpenPerson = {},
+            onSelectKind = {}, onClearKinds = {}, onEditEntry = {}, onOpenDetail = {}, onDelete = {}, onOpenPerson = {},
         )
     }
 
@@ -161,7 +161,7 @@ class ScreenshotTest {
             ),
             onViewChange = {}, onRangeChange = {},
             onTogglePerson = {}, onClearPersons = {},
-            onSelectKind = {}, onClearKinds = {}, onEditEntry = {}, onDelete = {}, onOpenPerson = {},
+            onSelectKind = {}, onClearKinds = {}, onEditEntry = {}, onOpenDetail = {}, onDelete = {}, onOpenPerson = {},
         )
     }
 
@@ -172,6 +172,13 @@ class ScreenshotTest {
             onEditEntry = {}, onBack = {},
             onViewChange = {}, onRangeChange = {}, onToggleOccasion = {}, onClearOccasions = {},
             onSelectKind = {}, onClearKinds = {},
+        )
+    }
+
+    @Test
+    fun detail() = shoot("09-detail", Tab.GIFT) {
+        com.feiyu.youshu.ui.detail.EntryDetailContentForPreview(
+            entry = SampleData.entries.first { it.images.isNotEmpty() || it.occasion != null },
         )
     }
 

@@ -6,6 +6,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -176,6 +178,7 @@ fun EntrySheet(
                 isError = state.amountInvalid,
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
+                colors = fieldColors(),
             )
 
             // 4. 姓名（自动补全）
@@ -220,6 +223,8 @@ fun EntrySheet(
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("备注（选填）") },
                 singleLine = true,
+                colors = fieldColors(),
+                shape = RoundedCornerShape(14.dp),
             )
 
             // 错误提示
@@ -298,6 +303,8 @@ private fun PersonField(
                 .fillMaxWidth(),
             label = { Text("姓名") },
             singleLine = true,
+            colors = fieldColors(),
+            shape = RoundedCornerShape(14.dp),
         )
         ExposedDropdownMenu(
             expanded = expanded && suggestions.isNotEmpty(),
@@ -344,6 +351,8 @@ private fun OccasionField(
                 label = { Text("事由") },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                 singleLine = true,
+                colors = fieldColors(),
+                shape = RoundedCornerShape(14.dp),
             )
             ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                 (OCCASION_PRESETS + "自定义").forEach { item ->
@@ -364,6 +373,8 @@ private fun OccasionField(
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("自定义事由") },
                 singleLine = true,
+                colors = fieldColors(),
+                shape = RoundedCornerShape(14.dp),
             )
         }
     }
@@ -420,7 +431,7 @@ private fun DateField(
                 TextButton(onClick = { show = false }) { Text("取消") }
             },
         ) {
-            DatePicker(state = pickerState)
+            MonthlyDatePicker(pickerState)
         }
     }
 }
@@ -435,32 +446,38 @@ private fun DateTimeField(
     var pickDate by remember { mutableStateOf(false) }
     var pickTime by remember { mutableStateOf(false) }
 
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        OutlinedTextField(
-            value = value.toLocalDate().toString(),
-            onValueChange = {},
-            readOnly = true,
-            modifier = Modifier.weight(1f),
-            label = { Text("日期") },
-            trailingIcon = {
-                IconButton(onClick = { pickDate = true }) {
-                    Icon(Icons.Outlined.CalendarMonth, contentDescription = "选择日期")
-                }
-            },
-            singleLine = true,
+    // 单行展示「日期 + 时刻」，点击分别打开日期 / 时间面板
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(52.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
+            .clickable { pickDate = true }
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            Icons.Outlined.CalendarMonth,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(17.dp),
         )
-        OutlinedTextField(
-            value = String.format("%02d:%02d", value.hour, value.minute),
-            onValueChange = {},
-            readOnly = true,
+        Spacer(Modifier.width(9.dp))
+        Text(
+            "${value.year}年${value.monthValue}月${value.dayOfMonth}日",
+            fontSize = 15.sp,
             modifier = Modifier.weight(1f),
-            label = { Text("时间") },
-            trailingIcon = {
-                IconButton(onClick = { pickTime = true }) {
-                    Icon(Icons.Outlined.Schedule, contentDescription = "选择时间")
-                }
-            },
-            singleLine = true,
+            maxLines = 1,
+        )
+        Text(
+            "%02d:%02d".format(value.hour, value.minute),
+            fontSize = 15.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .clickable { pickTime = true }
+                .padding(horizontal = 8.dp, vertical = 4.dp),
         )
     }
 
@@ -483,7 +500,7 @@ private fun DateTimeField(
                 TextButton(onClick = { pickDate = false }) { Text("取消") }
             },
         ) {
-            DatePicker(state = dateState)
+            MonthlyDatePicker(dateState)
         }
     }
 
@@ -623,4 +640,35 @@ private fun ImageThumb(
             )
         }
     }
+}
+
+/** 轻量填充式输入框：无重边框，聚焦时描边加粗 */
+@Composable
+private fun fieldColors() = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+    focusedContainerColor = MaterialTheme.colorScheme.surface,
+    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+    focusedBorderColor = MaterialTheme.colorScheme.primary,
+    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+    focusedLabelColor = MaterialTheme.colorScheme.primary,
+    unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+)
+
+/** 统一风格的日期选择面板：贴合主题、留白舒适 */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MonthlyDatePicker(state: androidx.compose.material3.DatePickerState) {
+    androidx.compose.material3.DatePicker(
+        state = state,
+        modifier = Modifier.padding(horizontal = 4.dp),
+        title = null,
+        headline = null,
+        showModeToggle = false,
+        colors = androidx.compose.material3.DatePickerDefaults.colors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            selectedDayContainerColor = MaterialTheme.colorScheme.primary,
+            selectedDayContentColor = Color.White,
+            todayDateBorderColor = MaterialTheme.colorScheme.primary,
+            todayContentColor = MaterialTheme.colorScheme.primary,
+        ),
+    )
 }
