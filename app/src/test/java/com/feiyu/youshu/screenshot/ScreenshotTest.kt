@@ -1,0 +1,193 @@
+package com.feiyu.youshu.screenshot
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import com.feiyu.youshu.ui.gift.GiftContent
+import com.feiyu.youshu.ui.gift.GiftViewModel
+import com.feiyu.youshu.ui.home.HomeContent
+import com.feiyu.youshu.ui.home.HomeViewModel
+import com.feiyu.youshu.ui.loan.LoanContent
+import com.feiyu.youshu.ui.loan.LoanViewModel
+import com.feiyu.youshu.ui.mine.MineContent
+import com.feiyu.youshu.ui.mine.MineViewModel
+import com.feiyu.youshu.ui.nav.Tab
+import com.feiyu.youshu.ui.nav.YouShuBottomBar
+import com.feiyu.youshu.ui.theme.YouShuTheme
+import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
+import com.github.takahirom.roborazzi.captureRoboImage
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * 截图渲染（JVM + Roborazzi，无需模拟器）。
+ * 用真实 Scaffold 布局，保证截图与运行时一致（含底部导航占位）。
+ * 输出：app/build/outputs/roborazzi/ 下的 png
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = RobolectricDeviceQualifiers.Pixel7)
+class ScreenshotTest {
+
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    /** 用真实 Scaffold 渲染：内容区 + 底部导航，与 AppRoot 一致 */
+    private fun shoot(name: String, tab: Tab, content: @Composable () -> Unit) {
+        composeRule.setContent {
+            YouShuTheme(darkTheme = false) {
+                Scaffold(
+                    bottomBar = { YouShuBottomBar(tab, {}, {}) },
+                    containerColor = MaterialTheme.colorScheme.background,
+                ) { padding ->
+                    Column(
+                        Modifier
+                            .fillMaxSize()
+                            .padding(padding)
+                            .background(MaterialTheme.colorScheme.background)
+                    ) {
+                        content()
+                    }
+                }
+            }
+        }
+        composeRule.onRoot().captureRoboImage("build/outputs/roborazzi/$name.png")
+    }
+
+    private fun homeState() = HomeViewModel.HomeUiState(
+        giftYearInCents = SampleData.giftReport.totalInCents,
+        giftYearOutCents = SampleData.giftReport.totalOutCents,
+        giftYearNetCents = SampleData.giftReport.netCents,
+        loanOutCents = SampleData.loanReport.totalReceivableCents,
+        loanInCents = SampleData.loanReport.totalPayableCents,
+        overduePersons = SampleData.loanReport.byPerson.filter { it.overdue },
+        recent = SampleData.entries.take(10),
+        loading = false,
+    )
+
+    @Test
+    fun home() = shoot("01-home", Tab.HOME) {
+        HomeContent(homeState(), {}, {})
+    }
+
+    @Test
+    fun giftLedger() = shoot("02-gift-ledger", Tab.GIFT) {
+        GiftContent(
+            state = GiftViewModel.GiftUiState(
+                entries = SampleData.gifts,
+                report = SampleData.giftReport,
+                persons = SampleData.gifts.map { it.person }.distinct(),
+                occasions = SampleData.gifts.mapNotNull { it.occasion }.distinct(),
+                loading = false,
+            ),
+            onViewChange = {}, onRangeChange = {},
+            onTogglePerson = {}, onClearPersons = {},
+            onToggleOccasion = {}, onClearOccasions = {},
+            onSelectKind = {}, onClearKinds = {}, onEditEntry = {}, onDelete = {}, onOpenPerson = {},
+        )
+    }
+
+    @Test
+    fun giftFiltered() = shoot("02b-gift-filtered", Tab.GIFT) {
+        GiftContent(
+            state = GiftViewModel.GiftUiState(
+                entries = SampleData.gifts.filter { it.person == "张三" },
+                report = SampleData.giftReport,
+                persons = SampleData.gifts.map { it.person }.distinct(),
+                occasions = SampleData.gifts.mapNotNull { it.occasion }.distinct(),
+                personFilter = setOf("张三"),
+                loading = false,
+            ),
+            onViewChange = {}, onRangeChange = {},
+            onTogglePerson = {}, onClearPersons = {},
+            onToggleOccasion = {}, onClearOccasions = {},
+            onSelectKind = {}, onClearKinds = {}, onEditEntry = {}, onDelete = {}, onOpenPerson = {},
+        )
+    }
+
+    @Test
+    fun giftStats() = shoot("03-gift-stats", Tab.GIFT) {
+        GiftContent(
+            state = GiftViewModel.GiftUiState(
+                view = GiftViewModel.View.STATS,
+                entries = SampleData.gifts,
+                report = SampleData.giftReport,
+                persons = SampleData.gifts.map { it.person }.distinct(),
+                occasions = SampleData.gifts.mapNotNull { it.occasion }.distinct(),
+                loading = false,
+            ),
+            onViewChange = {}, onRangeChange = {},
+            onTogglePerson = {}, onClearPersons = {},
+            onToggleOccasion = {}, onClearOccasions = {},
+            onSelectKind = {}, onClearKinds = {}, onEditEntry = {}, onDelete = {}, onOpenPerson = {},
+        )
+    }
+
+    @Test
+    fun loanLedger() = shoot("04-loan-ledger", Tab.LOAN) {
+        LoanContent(
+            state = LoanViewModel.LoanUiState(
+                entries = SampleData.loans,
+                report = SampleData.loanReport,
+                persons = SampleData.loans.map { it.person }.distinct(),
+                loading = false,
+            ),
+            onViewChange = {}, onRangeChange = {},
+            onTogglePerson = {}, onClearPersons = {},
+            onSelectKind = {}, onClearKinds = {}, onEditEntry = {}, onDelete = {}, onOpenPerson = {},
+        )
+    }
+
+    @Test
+    fun loanStats() = shoot("05-loan-stats", Tab.LOAN) {
+        LoanContent(
+            state = LoanViewModel.LoanUiState(
+                view = LoanViewModel.View.STATS,
+                entries = SampleData.loans,
+                report = SampleData.loanReport,
+                persons = SampleData.loans.map { it.person }.distinct(),
+                loading = false,
+            ),
+            onViewChange = {}, onRangeChange = {},
+            onTogglePerson = {}, onClearPersons = {},
+            onSelectKind = {}, onClearKinds = {}, onEditEntry = {}, onDelete = {}, onOpenPerson = {},
+        )
+    }
+
+    @Test
+    fun personDetail() = shoot("07-person", Tab.GIFT) {
+        com.feiyu.youshu.ui.person.PersonDetailContent(
+            state = PersonDetailStub.state(),
+            onEditEntry = {}, onBack = {},
+            onViewChange = {}, onRangeChange = {}, onToggleOccasion = {}, onClearOccasions = {},
+            onSelectKind = {}, onClearKinds = {},
+        )
+    }
+
+    @Test
+    fun about() = shoot("08-about", Tab.MINE) {
+        com.feiyu.youshu.ui.about.AboutContentForPreview()
+    }
+
+    @Test
+    fun mine() = shoot("06-mine", Tab.MINE) {
+        MineContent(
+            state = MineViewModel.MineUiState(
+                entryCount = SampleData.entries.size,
+                personCount = SampleData.entries.map { it.person }.distinct().size,
+            ),
+            message = null,
+        )
+    }
+}
