@@ -13,3 +13,7 @@ captures/
 # CI 调试日志
 job.log
 *.log
+
+# 构建产物不入库
+release/*.apk
+*.apk

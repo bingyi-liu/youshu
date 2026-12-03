@@ -165,7 +165,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: youshu-${{ steps.ver.outputs.name }}
-          path: release/youshu-*.apk
+          path: release/youshu-${{ steps.ver.outputs.name }}.apk
           retention-days: 30
 
       # ---------- 发布：GitHub ----------
@@ -173,7 +173,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: release/youshu-*.apk
+          files: release/youshu-${{ steps.ver.outputs.name }}.apk
           name: 往来有数 v${{ steps.ver.outputs.name }}
           tag_name: ${{ github.ref_name }}
           draft: false
@@ -234,7 +234,17 @@ jobs:
           if [ -z "$RID" ]; then echo "::warning::Gitee Release 创建失败"; exit 0; fi
           echo "Gitee release: $RID"
 
-          curl -s -m 300 -X POST \
-            "https://gitee.com/api/v5/repos/$OWNER/$REPO/releases/$RID/attach_files?access_token=$GITEE_TOKEN" \
-            -F "file=@$APK" -o /dev/null -w "attach HTTP=%{http_code}\n"
+          # runner 在海外，上传 12MB 到 Gitee 常超过 5 分钟；给到 15 分钟并重试
+          ATTACH_URL="https://gitee.com/api/v5/repos/$OWNER/$REPO/releases/$RID/attach_files?access_token=$GITEE_TOKEN"
+          CODE=$(curl -s -m 900 --retry 2 --retry-delay 10 --retry-all-errors \
+                 -X POST "$ATTACH_URL" -F "file=@$APK" \
+                 -o attach_resp.json -w "%{http_code}") || CODE="000"
+          echo "attach HTTP=$CODE"
+          if [ "$CODE" = "201" ] || [ "$CODE" = "200" ]; then
+            echo "Gitee 附件上传成功"
+          else
+            echo "::warning::Gitee 附件上传未确认（HTTP $CODE）"
+            head -c 300 attach_resp.json 2>/dev/null || true
+          fi
+          rm -f payload.json attach_resp.json
           rm -f payload.json
