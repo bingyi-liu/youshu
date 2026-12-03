@@ -1,10 +1,10 @@
 {
-  "versionCode": 110000,
-  "versionName": "1.0.0",
-  "downloadUrl": "https://gitee.com/liubingyi_frank/youshu/releases/download/v1.0.0/youshu-1.0.0.apk",
-  "fallbackDownloadUrl": "https://github.com/bingyi-liu/youshu/releases/download/v1.0.0/youshu-1.0.0.apk",
-  "sha256": "1bd117671a5caf5f283b016748354bf15c71bdc8dfd43efe46b6ee2f241203df",
-  "size": 12118676,
-  "changelog": "首个正式版本\n1. 人情往来：收送记录、事由分类、按人汇总、多维度统计\n2. 借贷记录：借出借入、部分还款、逾期提醒、余额明细\n3. 凭证图片、ZIP 本地备份、深色模式、检查更新",
+  "versionCode": 110001,
+  "versionName": "1.0.1",
+  "downloadUrl": "https://gitee.com/liubingyi_frank/youshu/releases/download/v1.0.1/youshu-1.0.1.apk",
+  "fallbackDownloadUrl": "https://github.com/bingyi-liu/youshu/releases/download/v1.0.1/youshu-1.0.1.apk",
+  "sha256": "30af4eb38dc4efbebcbdd36dbae410508d04e8d8c951ee54a7a7e78214247ac7",
+  "size": 12135064,
+  "changelog": "1. 记一笔弹层重构：大金额卡 + 图标行表单 + 全宽保存按钮\n2. 页面标题字号调整（首页 24sp / 次级页 22sp）\n3. 修复检查更新点击后无响应（主线程阻塞）\n4. 修复检查更新的重定向失败\n5. 新增流水详情页，行内点击即可查看完整信息与凭证大图\n6. 流水行更紧凑，分割线更清晰，去掉图片角标\n7. 事由分布金额按收送着色",
   "forceUpdate": false
 }
