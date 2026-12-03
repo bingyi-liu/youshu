@@ -207,6 +207,7 @@ fun EntrySheetBody(
                 OccasionRow(
                     selected = state.occasion,
                     custom = state.customOccasion,
+                    options = state.occasions,
                     onSelect = actions.onOccasionChange,
                     onCustomChange = actions.onCustomOccasionChange,
                 )
@@ -406,59 +407,47 @@ private fun PersonFieldRow(
 private fun OccasionRow(
     selected: String?,
     custom: String,
+    options: List<String>,
     onSelect: (String?) -> Unit,
     onCustomChange: (String) -> Unit,
 ) {
-    var expanded by remember { mutableStateOf(false) }
-    val display = when {
-        selected == null -> "请选择"
-        selected == CUSTOM_OCCASION -> "自定义"
-        else -> selected
+    var showPicker by remember { mutableStateOf(false) }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { showPicker = true }
+            .padding(horizontal = 16.dp)
+            .height(50.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            Icons.Outlined.Sell,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(18.dp),
+        )
+        Spacer(Modifier.width(12.dp))
+        RowLabel("事由")
+        Text(
+            when {
+                selected == null -> "请选择"
+                selected == CUSTOM_OCCASION -> "自定义"
+                else -> selected
+            },
+            fontSize = 16.sp,
+            color = if (selected == null) MaterialTheme.colorScheme.outline
+            else MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(
+            Icons.Outlined.ChevronRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.outline,
+            modifier = Modifier.size(18.dp),
+        )
     }
 
-    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .menuAnchor(MenuAnchorType.PrimaryNotEditable)
-                .padding(horizontal = 16.dp)
-                .height(50.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                Icons.Outlined.Sell,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(18.dp),
-            )
-            Spacer(Modifier.width(12.dp))
-            RowLabel("事由")
-            Text(
-                display,
-                fontSize = 16.sp,
-                color = if (selected == null) MaterialTheme.colorScheme.outline
-                else MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f),
-            )
-            Icon(
-                Icons.Outlined.ArrowDropDown,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp),
-            )
-        }
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            (OCCASION_PRESETS + "自定义").forEach { item ->
-                DropdownMenuItem(
-                    text = { Text(item) },
-                    onClick = {
-                        onSelect(if (item == "自定义") CUSTOM_OCCASION else item)
-                        expanded = false
-                    },
-                )
-            }
-        }
-    }
     if (selected == CUSTOM_OCCASION) {
         BasicTextField(
             value = custom,
@@ -479,6 +468,114 @@ private fun OccasionRow(
                 inner()
             },
         )
+    }
+
+    if (showPicker) {
+        OccasionPickerDialog(
+            options = options,
+            selected = selected,
+            onPick = { onSelect(it); showPicker = false },
+            onCustom = { onSelect(CUSTOM_OCCASION); showPicker = false },
+            onDismiss = { showPicker = false },
+        )
+    }
+}
+
+/** 事由选择面板：网格胶囊，比 Material 下拉更直观 */
+@Composable
+private fun OccasionPickerDialog(
+    options: List<String>,
+    selected: String?,
+    onPick: (String) -> Unit,
+    onCustom: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(22.dp))
+                .background(MaterialTheme.colorScheme.surface)
+                .padding(vertical = 18.dp),
+        ) {
+            Text(
+                "选择事由",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(horizontal = 20.dp),
+            )
+            Spacer(Modifier.height(14.dp))
+
+            // 3 列胶囊网格
+            val rows = options.chunked(3)
+            Column(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                rows.forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { name ->
+                            val active = name == selected
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(11.dp))
+                                    .then(
+                                        if (active) {
+                                            Modifier.background(
+                                                Brush.linearGradient(listOf(GradStart, GradEnd))
+                                            )
+                                        } else {
+                                            Modifier.background(MaterialTheme.colorScheme.surfaceVariant)
+                                        }
+                                    )
+                                    .clickable { onPick(name) }
+                                    .padding(vertical = 11.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    name,
+                                    fontSize = 14.sp,
+                                    fontWeight = if (active) FontWeight.Medium else FontWeight.Normal,
+                                    color = if (active) Color.White
+                                    else MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                        // 补齐最后一行的空位
+                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+                // 自定义
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(11.dp))
+                        .background(MaterialTheme.colorScheme.primaryContainer)
+                        .clickable(onClick = onCustom)
+                        .padding(vertical = 11.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        "＋ 自定义事由",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(10.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                TextButton(onClick = onDismiss) { Text("取消") }
+            }
+        }
     }
 }
 

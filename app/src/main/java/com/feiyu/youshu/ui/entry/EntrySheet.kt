@@ -31,7 +31,7 @@ fun EntrySheet(
     vm: EntrySheetViewModel = hiltViewModel(),
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
-    val sheetState = rememberModalBottomSheetState()
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val context = LocalContext.current
 
     LaunchedEffect(initial) { vm.prefill(initial) }

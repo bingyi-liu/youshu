@@ -107,7 +107,10 @@ fun AppRoot() {
                 )
             }
             composable(Tab.MINE.route) {
-                MineScreen(onOpenAbout = { nav.navigate("about") })
+                MineScreen(
+                    onOpenAbout = { nav.navigate("about") },
+                    onOpenOccasions = { nav.navigate("occasions") },
+                )
             }
             composable(
                 route = "detail/{id}",
@@ -120,6 +123,9 @@ fun AppRoot() {
                         showEntrySheet = true
                     },
                 )
+            }
+            composable("occasions") {
+                com.feiyu.youshu.ui.occasion.OccasionScreen(onBack = { nav.popBackStack() })
             }
             composable("about") {
                 com.feiyu.youshu.ui.about.AboutScreen(

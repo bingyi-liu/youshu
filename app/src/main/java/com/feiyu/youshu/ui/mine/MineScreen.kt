@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
@@ -56,6 +57,7 @@ import com.feiyu.youshu.ui.theme.CardShape
 @Composable
 fun MineScreen(
     onOpenAbout: () -> Unit = {},
+    onOpenOccasions: () -> Unit = {},
     vm: MineViewModel = hiltViewModel(),
 ) {
     val state by vm.uiState.collectAsStateWithLifecycle()
@@ -64,6 +66,7 @@ fun MineScreen(
         state = state,
         message = message,
         onOpenAbout = onOpenAbout,
+        onOpenOccasions = onOpenOccasions,
         onExport = vm::export,
         onImport = vm::import,
         onClearMessage = vm::clearMessage,
@@ -79,6 +82,7 @@ fun MineContent(
     onImport: (android.net.Uri) -> Unit = {},
     onClearMessage: () -> Unit = {},
     onOpenAbout: () -> Unit = {},
+    onOpenOccasions: () -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
@@ -136,6 +140,17 @@ fun MineContent(
                         .clip(CardShape)
                         .background(MaterialTheme.colorScheme.surface),
                 ) {
+                    // 事由管理（放在导出备份上方）
+                    ActionRow(
+                        icon = Icons.Outlined.Sell,
+                        title = "事由管理",
+                        subtitle = "新增、重命名或删除人情事由",
+                        onClick = onOpenOccasions,
+                    )
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
                     ActionRow(
                         icon = Icons.Outlined.Download,
                         title = "导出备份",

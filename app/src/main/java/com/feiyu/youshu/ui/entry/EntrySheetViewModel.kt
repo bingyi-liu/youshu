@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.feiyu.youshu.data.EntryStore
 import com.feiyu.youshu.data.ImageStore
+import com.feiyu.youshu.data.OccasionStore
 import com.feiyu.youshu.domain.Entry
 import com.feiyu.youshu.domain.Kind
 import com.feiyu.youshu.domain.centsToPlain
@@ -26,13 +27,14 @@ import javax.inject.Inject
 class EntrySheetViewModel @Inject constructor(
     private val store: EntryStore,
     private val imageStore: ImageStore,
+    private val occasionStore: OccasionStore,
 ) : ViewModel() {
 
     enum class Domain { GIFT, LOAN }
 
     data class FormState(
         val domain: Domain = Domain.GIFT,
-        val kind: Kind? = null,
+        val kind: Kind? = Kind.GIFT_IN,
         val amountText: String = "",
         val person: String = "",
         val occasion: String? = null,
@@ -41,6 +43,8 @@ class EntrySheetViewModel @Inject constructor(
         val occurredAt: LocalDateTime = LocalDateTime.now(),
         val note: String = "",
         val allPersons: List<String> = emptyList(),
+        /** 事由候选，来自数据库 */
+        val occasions: List<String> = emptyList(),
         val error: String? = null,
         val amountInvalid: Boolean = false,
         val editingId: Long = 0,
@@ -60,13 +64,23 @@ class EntrySheetViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
+            occasionStore.ensureSeeded()
+            occasionStore.observeNames().collect { names ->
+                _state.update { it.copy(occasions = names) }
+            }
+        }
+        viewModelScope.launch {
             store.observePersons().collect { names ->
                 _state.update { it.copy(allPersons = names) }
             }
         }
     }
 
-    fun setDomain(d: Domain) = _state.update { it.copy(domain = d, kind = null) }
+    fun setDomain(d: Domain) = _state.update {
+        // 切换域时给一个合理默认：人情=收礼，借贷=借出
+        val defaultKind = if (d == Domain.GIFT) Kind.GIFT_IN else Kind.LEND_OUT
+        it.copy(domain = d, kind = defaultKind)
+    }
     fun setKind(k: Kind) = _state.update { it.copy(kind = k) }
     fun setAmount(t: String) =
         _state.update {
@@ -105,7 +119,7 @@ class EntrySheetViewModel @Inject constructor(
     /** 打开弹层时预填：entry 为 null 表示新建，重置表单 */
     fun prefill(entry: Entry?) {
         if (entry == null) {
-            _state.update { FormState(allPersons = it.allPersons) }
+            _state.update { FormState(allPersons = it.allPersons, occasions = it.occasions) }
             return
         }
         val preset = entry.occasion != null && entry.occasion in OCCASION_PRESETS
@@ -200,7 +214,12 @@ class EntrySheetViewModel @Inject constructor(
                 }
                 if (outcome.failed > 0) notice = "${outcome.failed} 张凭证导入失败"
             }
-            _state.value = FormState(allPersons = _state.value.allPersons)
+            // 自定义事由自动入库，下次可直接选
+            runCatching { occasion?.let { occasionStore.ensureExists(it) } }
+            _state.value = FormState(
+                allPersons = _state.value.allPersons,
+                occasions = _state.value.occasions,
+            )
             _saved.emit(notice)
         }
     }

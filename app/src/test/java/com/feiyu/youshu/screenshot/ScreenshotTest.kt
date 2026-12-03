@@ -1,5 +1,16 @@
 package com.feiyu.youshu.screenshot
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.feiyu.youshu.ui.theme.CardShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -193,6 +204,11 @@ class ScreenshotTest {
     }
 
     @Test
+    fun occasions() = shoot("12-occasions", Tab.MINE) {
+        OccasionPreview()
+    }
+
+    @Test
     fun mine() = shoot("06-mine", Tab.MINE) {
         MineContent(
             state = MineViewModel.MineUiState(
@@ -217,4 +233,37 @@ fun EntrySheetPreview() {
         ),
         actions = com.feiyu.youshu.ui.entry.EntrySheetActions(),
     )
+}
+
+/** 事由管理页的预览（不依赖 ViewModel） */
+@Composable
+fun OccasionPreview() {
+    data class RowItem(val name: String, val builtIn: Boolean)
+    val items = listOf(
+        RowItem("结婚", true), RowItem("满月", true), RowItem("乔迁", true),
+        RowItem("同学生日", false), RowItem("公司年会", false),
+    )
+    LazyColumn(
+        modifier = Modifier.padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(items) { item ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(CardShape)
+                    .background(MaterialTheme.colorScheme.surface)
+                    .padding(horizontal = 16.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(item.name, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                Text(
+                    if (item.builtIn) "内置" else "自定义",
+                    fontSize = 11.sp,
+                    color = if (item.builtIn) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
 }
