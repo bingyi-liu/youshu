@@ -64,9 +64,11 @@ fun AppRoot() {
         nav.navigate(tab.graphRoute) {
             popUpTo(nav.graph.findStartDestination().id) { saveState = true }
             launchSingleTop = true
-            // 恢复到该 graph 的 startDestination，即 Tab 根页面
             restoreState = true
         }
+        // 关键：restoreState 恢复的是整个图的栈（含事由管理/按人详情等子页面），
+        // 并非只回到 startDestination。这里再强制退回 Tab 根。
+        nav.popBackStack(tab.route, inclusive = false)
     }
 
     Scaffold(

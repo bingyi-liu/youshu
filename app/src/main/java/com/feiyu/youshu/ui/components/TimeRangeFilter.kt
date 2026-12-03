@@ -24,6 +24,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import com.feiyu.youshu.ui.theme.AppFontFamily
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDateRangePickerState
@@ -169,87 +170,119 @@ private fun CustomRangeDialog(
     onDismiss: () -> Unit,
     onConfirm: (DateRange) -> Unit,
 ) {
-    val today = LocalDate.now()
-    val state = rememberDateRangePickerState(
-        initialSelectedStartDateMillis = initial.start
-            ?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli(),
-        initialSelectedEndDateMillis = initial.end
-            ?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli(),
-    )
+    // usePlatformDefaultWidth = false 是关键：默认 Dialog 宽度约 280dp，
+    // 7 列月历会被压扁（周六日挤在一起、日期数字被裁掉）。
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        CustomRangePanel(initial = initial, onDismiss = onDismiss, onConfirm = onConfirm)
+    }
+}
 
-    Dialog(onDismissRequest = onDismiss) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
-                .background(MaterialTheme.colorScheme.surface)
-                .padding(vertical = 16.dp),
+/** 自定义时间范围面板（抽出来便于截图测试） */
+@Composable
+internal fun CustomRangePanel(
+    initial: DateRange,
+    onDismiss: () -> Unit,
+    onConfirm: (DateRange) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val today = LocalDate.now()
+    var start by remember { mutableStateOf(initial.start) }
+    var end by remember { mutableStateOf(initial.end) }
+
+    Column(
+        modifier
+            .fillMaxWidth(0.94f)
+            .clip(RoundedCornerShape(22.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(vertical = 14.dp),
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 "自定义时间范围",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(horizontal = 20.dp),
+                fontFamily = AppFontFamily,
+                modifier = Modifier.weight(1f),
             )
-            Spacer(Modifier.height(12.dp))
+            val s0 = start
+            val e0 = end
+            Text(
+                when {
+                    s0 != null && e0 != null ->
+                        "${s0.monthValue}月${s0.dayOfMonth}日 - ${e0.monthValue}月${e0.dayOfMonth}日"
+                    s0 != null -> "${s0.monthValue}月${s0.dayOfMonth}日 起"
+                    else -> "请选择"
+                },
+                fontSize = 12.sp,
+                fontFamily = AppFontFamily,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        Spacer(Modifier.height(8.dp))
 
-            // 快捷：本月 / 近三月 / 本年
-            Row(
-                modifier = Modifier.padding(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                listOf(
-                    "本月" to DateRange(today.withDayOfMonth(1), today),
-                    "近三月" to DateRange(today.minusMonths(3), today),
-                    "本年" to DateRange(today.withDayOfYear(1), today),
-                ).forEach { (label, r) ->
-                    Text(
-                        label,
-                        fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(9.dp))
-                            .background(MaterialTheme.colorScheme.primaryContainer)
-                            .clickable { onConfirm(r) }
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
-                    )
+        // 快捷区间
+        Row(
+            modifier = Modifier.padding(horizontal = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            listOf(
+                "本月" to DateRange(today.withDayOfMonth(1), today),
+                "近三月" to DateRange(today.minusMonths(3), today),
+                "本年" to DateRange(today.withDayOfYear(1), today),
+            ).forEach { (label, r) ->
+                Text(
+                    label,
+                    fontSize = 12.sp,
+                    fontFamily = AppFontFamily,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.primaryContainer)
+                        .clickable { onConfirm(r) }
+                        .padding(horizontal = 11.dp, vertical = 5.dp),
+                )
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+
+        CompactRangeCalendar(
+            start = start,
+            end = end,
+            onPick = { d ->
+                val s0 = start
+                val e0 = end
+                when {
+                    s0 == null || e0 != null -> {
+                        start = d
+                        end = null
+                    }
+                    d < s0 -> {
+                        start = d
+                        end = s0
+                    }
+                    else -> end = d
                 }
-            }
-            Spacer(Modifier.height(6.dp))
+            },
+            modifier = Modifier.padding(horizontal = 10.dp),
+        )
 
-            // 区间选择
-            DateRangePicker(
-                state = state,
-                modifier = Modifier.padding(horizontal = 8.dp),
-                title = null,
-                headline = null,
-                showModeToggle = false,
-                colors = androidx.compose.material3.DatePickerDefaults.colors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    selectedDayContainerColor = MaterialTheme.colorScheme.primary,
-                    selectedDayContentColor = Color.White,
-                    todayDateBorderColor = MaterialTheme.colorScheme.primary,
-                    todayContentColor = MaterialTheme.colorScheme.primary,
-                ),
-            )
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                TextButton(onClick = onDismiss) { Text("取消") }
-                TextButton(onClick = {
-                    val s = state.selectedStartDateMillis?.let {
-                        Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
-                    }
-                    val e = state.selectedEndDateMillis?.let {
-                        Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
-                    }
-                    if (s != null) onConfirm(DateRange(s, e ?: s)) else onDismiss()
-                }) { Text("确定") }
-            }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp),
+            horizontalArrangement = Arrangement.End,
+        ) {
+            TextButton(onClick = onDismiss) { Text("取消") }
+            TextButton(
+                onClick = {
+                    val s = start
+                    if (s != null) onConfirm(DateRange(s, end ?: s)) else onDismiss()
+                },
+            ) { Text("确定") }
         }
     }
 }
