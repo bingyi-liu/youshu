@@ -38,6 +38,11 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DatePickerState
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -115,8 +120,8 @@ fun EntrySheetBody(
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp)
-            .padding(bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp),
     ) {
         PillSegmented(
             options = listOf(Domain.GIFT to "人情", Domain.LOAN to "借贷"),
@@ -130,7 +135,7 @@ fun EntrySheetBody(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(18.dp))
                 .background(MaterialTheme.colorScheme.surface)
-                .padding(horizontal = 18.dp, vertical = 14.dp),
+                .padding(horizontal = 18.dp, vertical = 10.dp),
         ) {
             Text("金额", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(4.dp))
@@ -149,9 +154,9 @@ fun EntrySheetBody(
                     modifier = Modifier.weight(1f),
                     textStyle = TextStyle(
                         fontFamily = AppFontFamily,
-                        fontSize = 34.sp,
+                        fontSize = 30.sp,
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = (-0.8).sp,
+                        letterSpacing = (-0.6).sp,
                         color = if (state.amountInvalid) MaterialTheme.colorScheme.error
                         else MaterialTheme.colorScheme.onSurface,
                     ),
@@ -162,7 +167,7 @@ fun EntrySheetBody(
                         if (state.amountText.isEmpty()) {
                             Text(
                                 "0.00",
-                                fontSize = 34.sp,
+                                fontSize = 30.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
                             )
@@ -245,7 +250,7 @@ fun EntrySheetBody(
             onClick = actions.onSave,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(52.dp),
+                .height(48.dp),
             shape = CircleShape,
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color.Transparent,
@@ -297,7 +302,7 @@ private fun <T> PillSegmented(
                         } else Modifier
                     )
                     .clickable { onSelect(value) }
-                    .padding(vertical = 9.dp),
+                    .padding(vertical = 7.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -352,7 +357,7 @@ private fun PersonFieldRow(
                 .fillMaxWidth()
                 .menuAnchor(MenuAnchorType.PrimaryEditable)
                 .padding(horizontal = 16.dp)
-                .height(50.dp),
+                .height(46.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
@@ -411,170 +416,148 @@ private fun OccasionRow(
     onSelect: (String?) -> Unit,
     onCustomChange: (String) -> Unit,
 ) {
-    var showPicker by remember { mutableStateOf(false) }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { showPicker = true }
-            .padding(horizontal = 16.dp)
-            .height(50.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            Icons.Outlined.Sell,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(18.dp),
-        )
-        Spacer(Modifier.width(12.dp))
-        RowLabel("事由")
-        Text(
-            when {
-                selected == null -> "请选择"
-                selected == CUSTOM_OCCASION -> "自定义"
-                else -> selected
-            },
-            fontSize = 16.sp,
-            color = if (selected == null) MaterialTheme.colorScheme.outline
-            else MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f),
-        )
-        Icon(
-            Icons.Outlined.ChevronRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.outline,
-            modifier = Modifier.size(18.dp),
-        )
+    var expanded by remember { mutableStateOf(false) }
+    val display = when {
+        selected == null -> "请选择"
+        selected == CUSTOM_OCCASION -> "自定义"
+        else -> selected
     }
 
-    if (selected == CUSTOM_OCCASION) {
-        BasicTextField(
-            value = custom,
-            onValueChange = onCustomChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 46.dp, end = 16.dp, bottom = 12.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            textStyle = TextStyle(fontFamily = AppFontFamily, fontSize = 15.sp),
-            singleLine = true,
-            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-            decorationBox = { inner ->
-                if (custom.isEmpty()) {
-                    Text("输入事由", fontSize = 15.sp, color = MaterialTheme.colorScheme.outline)
-                }
-                inner()
-            },
-        )
-    }
-
-    if (showPicker) {
-        OccasionPickerDialog(
-            options = options,
-            selected = selected,
-            onPick = { onSelect(it); showPicker = false },
-            onCustom = { onSelect(CUSTOM_OCCASION); showPicker = false },
-            onDismiss = { showPicker = false },
-        )
-    }
-}
-
-/** 事由选择面板：网格胶囊，比 Material 下拉更直观 */
-@Composable
-private fun OccasionPickerDialog(
-    options: List<String>,
-    selected: String?,
-    onPick: (String) -> Unit,
-    onCustom: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    Dialog(onDismissRequest = onDismiss) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
-                .background(MaterialTheme.colorScheme.surface)
-                .padding(vertical = 18.dp),
-        ) {
-            Text(
-                "选择事由",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(horizontal = 20.dp),
-            )
-            Spacer(Modifier.height(14.dp))
-
-            // 3 列胶囊网格
-            val rows = options.chunked(3)
-            Column(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+    Column {
+        ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                    .height(48.dp)
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                rows.forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        row.forEach { name ->
-                            val active = name == selected
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(11.dp))
-                                    .then(
-                                        if (active) {
-                                            Modifier.background(
-                                                Brush.linearGradient(listOf(GradStart, GradEnd))
-                                            )
-                                        } else {
-                                            Modifier.background(MaterialTheme.colorScheme.surfaceVariant)
-                                        }
-                                    )
-                                    .clickable { onPick(name) }
-                                    .padding(vertical = 11.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(
-                                    name,
-                                    fontSize = 14.sp,
-                                    fontWeight = if (active) FontWeight.Medium else FontWeight.Normal,
-                                    color = if (active) Color.White
-                                    else MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                )
+                Icon(
+                    Icons.Outlined.Sell,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(12.dp))
+                RowLabel("事由")
+                Text(
+                    display,
+                    fontSize = 16.sp,
+                    color = if (selected == null) MaterialTheme.colorScheme.outline
+                    else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f),
+                )
+                Icon(
+                    Icons.Outlined.ArrowDropDown,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+
+            // 优化后的下拉：圆角卡片、选中项高亮带勾、限高可滚动
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+                shape = RoundedCornerShape(14.dp),
+                containerColor = MaterialTheme.colorScheme.surface,
+                shadowElevation = 8.dp,
+                modifier = Modifier
+                    .widthIn(min = 200.dp, max = 260.dp)
+                    .heightIn(max = 320.dp),
+            ) {
+                options.forEach { name ->
+                    val active = name == selected
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 6.dp, vertical = 1.dp)
+                            .clip(RoundedCornerShape(9.dp))
+                            .background(
+                                if (active) MaterialTheme.colorScheme.primaryContainer
+                                else Color.Transparent
+                            )
+                            .clickable {
+                                onSelect(name)
+                                expanded = false
                             }
+                            .padding(horizontal = 12.dp, vertical = 11.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            name,
+                            fontSize = 15.sp,
+                            fontWeight = if (active) FontWeight.Medium else FontWeight.Normal,
+                            color = if (active) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f),
+                            maxLines = 1,
+                        )
+                        if (active) {
+                            Icon(
+                                Icons.Outlined.Check,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(16.dp),
+                            )
                         }
-                        // 补齐最后一行的空位
-                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
-                // 自定义
-                Box(
+
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                )
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(11.dp))
-                        .background(MaterialTheme.colorScheme.primaryContainer)
-                        .clickable(onClick = onCustom)
-                        .padding(vertical = 11.dp),
-                    contentAlignment = Alignment.Center,
+                        .padding(horizontal = 6.dp, vertical = 1.dp)
+                        .clip(RoundedCornerShape(9.dp))
+                        .clickable {
+                            onSelect(CUSTOM_OCCASION)
+                            expanded = false
+                        }
+                        .padding(horizontal = 12.dp, vertical = 11.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    Icon(
+                        Icons.Outlined.Add,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
                     Text(
-                        "＋ 自定义事由",
-                        fontSize = 14.sp,
+                        "自定义事由",
+                        fontSize = 15.sp,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }
             }
+        }
 
-            Spacer(Modifier.height(10.dp))
-            Row(
+        if (selected == CUSTOM_OCCASION) {
+            BasicTextField(
+                value = custom,
+                onValueChange = onCustomChange,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                TextButton(onClick = onDismiss) { Text("取消") }
-            }
+                    .padding(start = 46.dp, end = 16.dp, bottom = 10.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .padding(horizontal = 12.dp, vertical = 9.dp),
+                textStyle = TextStyle(fontFamily = AppFontFamily, fontSize = 15.sp),
+                singleLine = true,
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                decorationBox = { inner ->
+                    if (custom.isEmpty()) {
+                        Text("输入事由，保存后自动加入列表", fontSize = 13.sp, color = MaterialTheme.colorScheme.outline)
+                    }
+                    inner()
+                },
+            )
         }
     }
 }
@@ -589,7 +572,7 @@ private fun DueDateRow(value: LocalDate?, onPick: (LocalDate?) -> Unit) {
             .fillMaxWidth()
             .clickable { show = true }
             .padding(horizontal = 16.dp)
-            .height(50.dp),
+            .height(46.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -648,7 +631,7 @@ private fun DateTimeRow(
             .fillMaxWidth()
             .clickable { pickDate = true }
             .padding(horizontal = 16.dp)
-            .height(50.dp),
+            .height(46.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -709,7 +692,7 @@ private fun ImageRow(
 
     val total = existingImages.size + pendingUris.size
 
-    Column(Modifier.padding(horizontal = 16.dp, vertical = 11.dp)) {
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.height(28.dp),
@@ -830,7 +813,7 @@ private fun NoteRow(value: String, onValueChange: (String) -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
-            .height(50.dp),
+            .height(46.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
