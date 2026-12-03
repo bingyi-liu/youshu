@@ -1,13 +1,14 @@
 import java.util.Properties
 
 // 版本号单一来源：version.properties 的 versionName 派生 versionCode
-// 规则：major * 10000 + minor * 100 + patch（1.4.0 → 10400），保证单调递增
+// 规则：100000 + major*10000 + minor*100 + patch
+// 偏移 100000 是为了兼容早期内部测试版（versionCode 4 / 10300 等），保证升级不回退
 val versionProps = Properties().apply {
     rootProject.file("version.properties").inputStream().use { load(it) }
 }
 val appVersionName = versionProps.getProperty("versionName", "1.0.0")
 val (vMajor, vMinor, vPatch) = appVersionName.split(".").map { it.toIntOrNull() ?: 0 }
-val appVersionCode = vMajor * 10000 + vMinor * 100 + vPatch
+val appVersionCode = 100_000 + vMajor * 10_000 + vMinor * 100 + vPatch
 
 
 plugins {
