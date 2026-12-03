@@ -80,6 +80,20 @@ class UpdateCheckerTest {
     }
 
     @Test
+    fun `解析 fallback 下载地址`() {
+        val withFallback = """
+            {"versionCode": 10, "versionName": "1.5.0",
+             "downloadUrl": "https://gitee.com/a/y.apk",
+             "fallbackDownloadUrl": "https://github.com/b/y.apk"}
+        """.trimIndent()
+        val c = checker(1, UpdateConfig.manifestUrls.associateWith { withFallback })
+        val r = c.check()
+        assertTrue(r is UpdateResult.Available)
+        assertEquals("https://gitee.com/a/y.apk", (r as UpdateResult.Available).manifest.downloadUrl)
+        assertEquals("https://github.com/b/y.apk", r.manifest.fallbackDownloadUrl)
+    }
+
+    @Test
     fun `多余字段被忽略`() {
         val extra = """
             {"versionCode": 10, "versionName": "1.5.0",

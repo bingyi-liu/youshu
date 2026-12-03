@@ -9,6 +9,8 @@ data class UpdateManifest(
     val versionCode: Int = 0,
     val versionName: String = "",
     val downloadUrl: String = "",
+    /** 备用下载地址（首选失败时使用），如 GitHub 备 Gitee */
+    val fallbackDownloadUrl: String = "",
     val sha256: String = "",
     val size: Long = 0L,
     val changelog: String = "",

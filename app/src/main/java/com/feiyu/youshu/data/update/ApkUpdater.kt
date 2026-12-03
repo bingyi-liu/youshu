@@ -54,19 +54,41 @@ class ApkUpdater @Inject constructor(
         manifest: UpdateManifest,
         onProgress: (downloaded: Long, total: Long) -> Unit,
     ): DownloadState = withContext(Dispatchers.IO) {
+        // 依次尝试首选与备用源
+        val sources = buildList {
+            if (manifest.downloadUrl.isNotBlank()) add(manifest.downloadUrl)
+            if (manifest.fallbackDownloadUrl.isNotBlank()) add(manifest.fallbackDownloadUrl)
+        }
+        var lastError = "没有可用的下载地址"
+        for (url in sources) {
+            when (val r = downloadOne(url, manifest, onProgress)) {
+                is DownloadState.Done -> return@withContext r
+                is DownloadState.Failed -> lastError = r.reason
+                else -> Unit
+            }
+        }
+        DownloadState.Failed(lastError)
+    }
+
+    /** 从单个 URL 下载并校验 */
+    private fun downloadOne(
+        url: String,
+        manifest: UpdateManifest,
+        onProgress: (downloaded: Long, total: Long) -> Unit,
+    ): DownloadState {
         val target = File(dir, "youshu-${manifest.versionName}.apk")
         if (target.exists()) target.delete()
 
         var conn: HttpURLConnection? = null
         try {
-            conn = (URL(manifest.downloadUrl).openConnection() as HttpURLConnection).apply {
+            conn = (URL(url).openConnection() as HttpURLConnection).apply {
                 connectTimeout = 15000
                 readTimeout = 60000
                 instanceFollowRedirects = true
                 setRequestProperty("User-Agent", "YouShu-Updater")
             }
             val code = conn.responseCode
-            if (code !in 200..299) return@withContext DownloadState.Failed("下载失败（HTTP $code）")
+            if (code !in 200..299) return DownloadState.Failed("下载失败（HTTP $code）")
 
             val total = if (manifest.size > 0) manifest.size else conn.contentLengthLong
             var downloaded = 0L
@@ -88,13 +110,13 @@ class ApkUpdater @Inject constructor(
                 val actual = sha256Of(target)
                 if (!actual.equals(manifest.sha256, ignoreCase = true)) {
                     target.delete()
-                    return@withContext DownloadState.Failed("安装包校验失败（可能下载损坏）")
+                    return DownloadState.Failed("安装包校验失败（可能下载损坏）")
                 }
             }
-            DownloadState.Done(target)
+            return DownloadState.Done(target)
         } catch (e: Exception) {
             target.delete()
-            DownloadState.Failed(e.message ?: "下载异常")
+            return DownloadState.Failed(e.message ?: "下载异常")
         } finally {
             conn?.disconnect()
         }
