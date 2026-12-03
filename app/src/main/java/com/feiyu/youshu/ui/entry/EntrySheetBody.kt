@@ -529,23 +529,11 @@ private fun DueDateRow(value: LocalDate?, onPick: (LocalDate?) -> Unit) {
     }
 
     if (show) {
-        val pickerState = rememberDatePickerState(
-            initialSelectedDateMillis = value?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli(),
+        QuickDateDialog(
+            initial = value,
+            onConfirm = { onPick(it); show = false },
+            onDismiss = { show = false },
         )
-        DatePickerDialog(
-            onDismissRequest = { show = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    pickerState.selectedDateMillis?.let {
-                        onPick(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate())
-                    }
-                    show = false
-                }) { Text("确定") }
-            },
-            dismissButton = { TextButton(onClick = { show = false }) { Text("取消") } },
-        ) {
-            MonthlyDatePicker(pickerState)
-        }
     }
 }
 
@@ -593,43 +581,18 @@ private fun DateTimeRow(
     }
 
     if (pickDate) {
-        val pickerState = rememberDatePickerState(
-            initialSelectedDateMillis = value.toLocalDate()
-                .atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+        QuickDateDialog(
+            initial = value.toLocalDate(),
+            onConfirm = { onPick(it.atTime(value.toLocalTime())); pickDate = false },
+            onDismiss = { pickDate = false },
         )
-        DatePickerDialog(
-            onDismissRequest = { pickDate = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    pickerState.selectedDateMillis?.let {
-                        val d = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
-                        onPick(d.atTime(value.toLocalTime()))
-                    }
-                    pickDate = false
-                }) { Text("确定") }
-            },
-            dismissButton = { TextButton(onClick = { pickDate = false }) { Text("取消") } },
-        ) {
-            MonthlyDatePicker(pickerState)
-        }
     }
 
     if (pickTime) {
-        val timeState = rememberTimePickerState(
-            initialHour = value.hour,
-            initialMinute = value.minute,
-            is24Hour = true,
-        )
-        AlertDialog(
-            onDismissRequest = { pickTime = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    onPick(value.toLocalDate().atTime(LocalTime.of(timeState.hour, timeState.minute)))
-                    pickTime = false
-                }) { Text("确定") }
-            },
-            dismissButton = { TextButton(onClick = { pickTime = false }) { Text("取消") } },
-            text = { Box(contentAlignment = Alignment.Center) { TimePicker(state = timeState) } },
+        QuickTimeDialog(
+            initial = value.toLocalTime(),
+            onConfirm = { onPick(value.toLocalDate().atTime(it)); pickTime = false },
+            onDismiss = { pickTime = false },
         )
     }
 }
@@ -800,24 +763,4 @@ private fun NoteRow(value: String, onValueChange: (String) -> Unit) {
             },
         )
     }
-}
-
-/** 统一风格的日期选择面板 */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun MonthlyDatePicker(state: DatePickerState) {
-    DatePicker(
-        state = state,
-        modifier = Modifier.padding(horizontal = 4.dp),
-        title = null,
-        headline = null,
-        showModeToggle = false,
-        colors = DatePickerDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            selectedDayContainerColor = MaterialTheme.colorScheme.primary,
-            selectedDayContentColor = Color.White,
-            todayDateBorderColor = MaterialTheme.colorScheme.primary,
-            todayContentColor = MaterialTheme.colorScheme.primary,
-        ),
-    )
 }
