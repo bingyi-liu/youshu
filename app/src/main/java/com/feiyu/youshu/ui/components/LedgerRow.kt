@@ -147,24 +147,24 @@ fun LedgerRow(
             if (actions) {
                 Spacer(Modifier.width(4.dp))
                 Row(
-                    modifier = Modifier.width(40.dp),
-                    horizontalArrangement = Arrangement.End,
+                    modifier = Modifier.width(72.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    IconButton(onClick = onEdit, modifier = Modifier.size(22.dp)) {
+                    IconButton(onClick = onEdit, modifier = Modifier.size(34.dp)) {
                         Icon(
                             Icons.Outlined.Edit,
                             contentDescription = "编辑",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                            modifier = Modifier.size(14.dp),
+                            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
+                            modifier = Modifier.size(19.dp),
                         )
                     }
-                    IconButton(onClick = onDelete, modifier = Modifier.size(22.dp)) {
+                    IconButton(onClick = onDelete, modifier = Modifier.size(34.dp)) {
                         Icon(
                             Icons.Outlined.DeleteOutline,
                             contentDescription = "删除",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                            modifier = Modifier.size(15.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                            modifier = Modifier.size(20.dp),
                         )
                     }
                 }

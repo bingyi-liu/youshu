@@ -49,6 +49,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.feiyu.youshu.domain.Entry
 import com.feiyu.youshu.domain.formatCents
+import com.feiyu.youshu.ui.components.ConfirmDialog
 import com.feiyu.youshu.ui.components.FlowTag
 import com.feiyu.youshu.ui.components.LocalImage
 import com.feiyu.youshu.ui.components.MoneyFlowIcon
@@ -237,17 +238,17 @@ fun EntryDetailScreen(
     }
 
     if (confirmDelete) {
-        AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            title = { Text("删除这条记录？") },
-            text = { Text("${e.person} · ${e.kind.label}，删除后无法恢复") },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmDelete = false
-                    vm.delete { onBack() }
-                }) { Text("删除", color = MaterialTheme.colorScheme.error) }
+        ConfirmDialog(
+            icon = Icons.Outlined.DeleteOutline,
+            title = "删除这条记录？",
+            message = e.person + " · " + e.kind.label + "，删除后无法恢复",
+            confirmText = "删除",
+            destructive = true,
+            onConfirm = {
+                confirmDelete = false
+                vm.delete { onBack() }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("取消") } },
+            onDismiss = { confirmDelete = false },
         )
     }
 }

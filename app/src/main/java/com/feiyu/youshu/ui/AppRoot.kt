@@ -1,6 +1,11 @@
 package com.feiyu.youshu.ui
 
 import android.net.Uri
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -61,6 +66,25 @@ fun AppRoot() {
             navController = nav,
             startDestination = Tab.HOME.route,
             modifier = Modifier.padding(padding),
+            // 统一转场：只做短促的淡入淡出 + 极小位移，避免 Material 默认的缩放闪烁
+            enterTransition = {
+                fadeIn(animationSpec = tween(180)) + slideInHorizontally(
+                    initialOffsetX = { it / 28 },
+                    animationSpec = tween(220, easing = FastOutSlowInEasing),
+                )
+            },
+            exitTransition = {
+                fadeOut(animationSpec = tween(120))
+            },
+            popEnterTransition = {
+                fadeIn(animationSpec = tween(180)) + slideInHorizontally(
+                    initialOffsetX = { -it / 28 },
+                    animationSpec = tween(220, easing = FastOutSlowInEasing),
+                )
+            },
+            popExitTransition = {
+                fadeOut(animationSpec = tween(120))
+            },
         ) {
             composable(Tab.HOME.route) {
                 HomeScreen(

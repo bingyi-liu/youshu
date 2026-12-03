@@ -54,6 +54,7 @@ import com.feiyu.youshu.ui.components.MultiSelectFilter
 import com.feiyu.youshu.ui.components.PillFilter
 import com.feiyu.youshu.ui.components.ScreenHeader
 import com.feiyu.youshu.ui.components.TimeRangeFilter
+import com.feiyu.youshu.ui.components.ConfirmDialog
 import com.feiyu.youshu.ui.components.DateGroupHeader
 import com.feiyu.youshu.ui.components.LedgerRow
 import com.feiyu.youshu.ui.components.dayHeader
@@ -243,17 +244,17 @@ private fun GiftLedger(
                     onTitleClick = { onOpenPerson(entry.person) },
                 )
                 if (confirm) {
-                    AlertDialog(
-                        onDismissRequest = { confirm = false },
-                        title = { Text("删除这笔往来？") },
-                        text = { Text("${entry.person} · ${entry.kind.label}，删除后不计入统计，且无法恢复") },
-                        confirmButton = {
-                            TextButton(onClick = {
-                                confirm = false
-                                onDelete(entry)
-                            }) { Text("删除", color = MaterialTheme.colorScheme.error) }
+                    ConfirmDialog(
+                        icon = Icons.Outlined.DeleteOutline,
+                        title = "删除这条记录？",
+                        message = entry.person + " · " + entry.kind.label + "，删除后不计入统计，且无法恢复",
+                        confirmText = "删除",
+                        destructive = true,
+                        onConfirm = {
+                            confirm = false
+                            onDelete(entry)
                         },
-                        dismissButton = { TextButton(onClick = { confirm = false }) { Text("取消") } },
+                        onDismiss = { confirm = false },
                     )
                 }
             }

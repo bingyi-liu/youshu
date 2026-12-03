@@ -17,15 +17,20 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material3.Surface
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.window.Dialog
+import com.feiyu.youshu.ui.components.ConfirmDialog
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
@@ -228,45 +233,123 @@ fun OccasionScreen(
     // 重命名
     state.editing?.let { item ->
         var text by remember(item.id) { mutableStateOf(item.name) }
-        AlertDialog(
-            onDismissRequest = { vm.cancelRename() },
-            title = { Text("重命名事由") },
-            text = {
-                BasicTextField(
-                    value = text,
-                    onValueChange = { text = it.take(12) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .padding(horizontal = 12.dp, vertical = 12.dp),
-                    textStyle = TextStyle(fontFamily = AppFontFamily, fontSize = 16.sp),
-                    singleLine = true,
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { vm.rename(text) }) { Text("保存") }
-            },
-            dismissButton = {
-                TextButton(onClick = { vm.cancelRename() }) { Text("取消") }
-            },
+        RenameDialog(
+            initial = text,
+            onChange = { text = it.take(12) },
+            onConfirm = { vm.rename(text) },
+            onDismiss = { vm.cancelRename() },
         )
     }
 
     // 删除确认
     pendingDelete?.let { item ->
-        AlertDialog(
-            onDismissRequest = { pendingDelete = null },
-            title = { Text("删除事由「${item.name}」？") },
-            text = { Text("已使用该事由的记录不会受影响") },
-            confirmButton = {
-                TextButton(onClick = {
-                    vm.delete(item)
-                    pendingDelete = null
-                }) { Text("删除", color = MaterialTheme.colorScheme.error) }
+        ConfirmDialog(
+            icon = Icons.Outlined.DeleteOutline,
+            title = "删除事由",
+            message = "「" + item.name + "」将从列表移除，已使用该事由的记录不受影响",
+            confirmText = "删除",
+            destructive = true,
+            onConfirm = {
+                vm.delete(item)
+                pendingDelete = null
             },
-            dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text("取消") } },
+            onDismiss = { pendingDelete = null },
         )
+    }
+}
+
+/** 重命名弹窗：与 ConfirmDialog 同一套视觉 */
+@Composable
+private fun RenameDialog(
+    initial: String,
+    onChange: (String) -> Unit,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(22.dp),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 0.dp,
+            shadowElevation = 16.dp,
+        ) {
+            Column(
+                Modifier.padding(horizontal = 22.dp, vertical = 22.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Box(
+                    Modifier
+                        .size(52.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Outlined.Edit,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+                Spacer(Modifier.height(16.dp))
+                Text("重命名事由", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(16.dp))
+
+                BasicTextField(
+                    value = initial,
+                    onValueChange = onChange,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .padding(horizontal = 14.dp, vertical = 14.dp),
+                    textStyle = TextStyle(
+                        fontFamily = AppFontFamily,
+                        fontSize = 16.sp,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    ),
+                    singleLine = true,
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                )
+                Spacer(Modifier.height(20.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    TextButton(
+                        onClick = onDismiss,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(44.dp)
+                            .clip(RoundedCornerShape(22.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant),
+                        shape = RoundedCornerShape(22.dp),
+                    ) {
+                        Text(
+                            "取消",
+                            fontSize = 15.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    TextButton(
+                        onClick = onConfirm,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(44.dp)
+                            .clip(RoundedCornerShape(22.dp))
+                            .background(MaterialTheme.colorScheme.primary),
+                        shape = RoundedCornerShape(22.dp),
+                    ) {
+                        Text(
+                            "保存",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color.White,
+                        )
+                    }
+                }
+            }
+        }
     }
 }
