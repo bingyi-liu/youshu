@@ -4,11 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowBack
@@ -20,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
@@ -28,8 +23,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.feiyu.youshu.ui.components.givenName
-import com.feiyu.youshu.ui.theme.IconGradGreen
 import com.feiyu.youshu.ui.theme.YouShuTheme
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Rule
@@ -58,20 +51,12 @@ class PersonHeaderTest {
                 Icon(Icons.Outlined.ArrowBack, contentDescription = "返回")
             }
             Box(
-                Modifier.size(38.dp).clip(CircleShape)
-                    .background(Brush.linearGradient(IconGradGreen)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(name.take(1), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-            }
-            Spacer(Modifier.width(10.dp))
-            Box(
                 Modifier.clip(RoundedCornerShape(10.dp))
                     .background(MaterialTheme.colorScheme.primaryContainer)
-                    .padding(horizontal = 12.dp, vertical = 5.dp),
+                    .padding(horizontal = 14.dp, vertical = 6.dp),
             ) {
                 Text(
-                    givenName(name),
+                    name,
                     fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,

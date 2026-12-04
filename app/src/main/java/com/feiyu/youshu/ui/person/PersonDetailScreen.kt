@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowBack
@@ -25,13 +24,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import com.feiyu.youshu.ui.components.givenName
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,7 +52,6 @@ import com.feiyu.youshu.ui.components.TimeRangeFilter
 import com.feiyu.youshu.ui.components.dayHeader
 import com.feiyu.youshu.ui.components.iconForKind
 import com.feiyu.youshu.ui.components.rowTime
-import com.feiyu.youshu.ui.components.toneForPerson
 import com.feiyu.youshu.ui.theme.CardShape
 import com.feiyu.youshu.ui.theme.EntryAmountStyle
 import com.feiyu.youshu.ui.theme.CardNumberStyle
@@ -108,30 +104,15 @@ fun PersonDetailContent(
             IconButton(onClick = onBack) {
                 Icon(Icons.Outlined.ArrowBack, contentDescription = "返回")
             }
-            // 头像显示姓氏首字，旁边的标签显示名 —— 去掉姓氏后信息仍完整
-            Box(
-                Modifier
-                    .size(38.dp)
-                    .clip(CircleShape)
-                    .background(Brush.linearGradient(toneForPerson(state.person).palette)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    state.person.take(1),
-                    color = androidx.compose.ui.graphics.Color.White,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-            Spacer(Modifier.width(10.dp))
+            // 人名做成标签：浅绿底 + 深绿字，显示全名
             Box(
                 Modifier
                     .clip(RoundedCornerShape(10.dp))
                     .background(MaterialTheme.colorScheme.primaryContainer)
-                    .padding(horizontal = 12.dp, vertical = 5.dp),
+                    .padding(horizontal = 14.dp, vertical = 6.dp),
             ) {
                 Text(
-                    givenName(state.person),
+                    state.person,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
