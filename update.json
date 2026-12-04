@@ -1,10 +1,10 @@
 {
-  "versionCode": 110001,
-  "versionName": "1.0.1",
-  "downloadUrl": "https://gitee.com/liubingyi_frank/youshu/releases/download/v1.0.1/youshu-1.0.1.apk",
-  "fallbackDownloadUrl": "https://github.com/bingyi-liu/youshu/releases/download/v1.0.1/youshu-1.0.1.apk",
-  "sha256": "30af4eb38dc4efbebcbdd36dbae410508d04e8d8c951ee54a7a7e78214247ac7",
-  "size": 12135064,
-  "changelog": "1. 记一笔弹层重构：大金额卡 + 图标行表单 + 全宽保存按钮\n2. 页面标题字号调整（首页 24sp / 次级页 22sp）\n3. 修复检查更新点击后无响应（主线程阻塞）\n4. 修复检查更新的重定向失败\n5. 新增流水详情页，行内点击即可查看完整信息与凭证大图\n6. 流水行更紧凑，分割线更清晰，去掉图片角标\n7. 事由分布金额按收送着色",
+  "versionCode": 110002,
+  "versionName": "1.0.2",
+  "downloadUrl": "https://gitee.com/liubingyi_frank/youshu/releases/download/v1.0.2/youshu-1.0.2.apk",
+  "fallbackDownloadUrl": "https://github.com/bingyi-liu/youshu/releases/download/v1.0.2/youshu-1.0.2.apk",
+  "sha256": "a339d220d05579903d4ffe485e8c2d774c8423641fcd8dfb5a3b196727dd6dc0",
+  "size": 12184948,
+  "changelog": "1. 所有日期面板重做：中文星期表头，7 列不再挤压，选中改圆形\n2. 深浅色主题下状态栏时间/电量都能看清（Android 15 适配）\n3. 底部导航切 Tab 自动关闭子页面，不再残留事由管理\n4. 流水行人名固定宽度，标签/金额/操作四列纵向对齐\n5. 筛选下拉支持输入模糊搜索，修复搜索时菜单上下跳\n6. 人详情人名改为标签样式，显示全名\n7. 统一删除/重命名确认弹窗，流水行操作按钮放大\n8. 借贷流水行去掉应还日期，只保留逾期红标\n9. 备份导入导出改为流式：300MB 大包不再崩溃\n10. 页面转场去掉缩放闪烁",
   "forceUpdate": false
 }
