@@ -86,15 +86,15 @@
 ## 📸 界面预览
 
 <div align="center">
-  <img src="docs/shots/01-home.webp" alt="首页" width="200" />
-  <img src="docs/shots/02-gift-ledger.webp" alt="人情流水" width="200" />
-  <img src="docs/shots/03-gift-stats.webp" alt="人情统计" width="200" />
+  <img src="docs/screenshots/01-home.png" alt="首页" width="200" />
+  <img src="docs/screenshots/02-gift-ledger.png" alt="人情流水" width="200" />
+  <img src="docs/screenshots/03-gift-stats.png" alt="人情统计" width="200" />
 </div>
 
 <div align="center">
-  <img src="docs/shots/04-loan-ledger.webp" alt="借贷流水" width="200" />
-  <img src="docs/shots/05-loan-stats.webp" alt="借贷统计" width="200" />
-  <img src="docs/shots/08-about.webp" alt="关于" width="200" />
+  <img src="docs/screenshots/04-loan-ledger.png" alt="借贷流水" width="200" />
+  <img src="docs/screenshots/05-loan-stats.png" alt="借贷统计" width="200" />
+  <img src="docs/screenshots/08-about.png" alt="关于" width="200" />
 </div>
 
 ---
