@@ -17,11 +17,14 @@
 <a href="https://github.com/bingyi-liu/youshu/releases/latest">
   <img src="https://img.shields.io/badge/下载%20APK-4CAF50?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" height="56"/>
 </a>
+<a href="https://bingyi-liu.github.io/youshu/">
+  <img src="https://img.shields.io/badge/产品官网-查看-279E80?style=for-the-badge&logo=googlechrome&logoColor=white" alt="官网" height="56"/>
+</a>
 
 <br/>
 <br/>
 
-[📦 最新版本](../../releases/latest) · [🐛 问题反馈](../../issues) · [🌐 项目主页](https://gitee.com/liubingyi_frank/youshu)
+[📦 最新版本](../../releases/latest) · [🐛 问题反馈](../../issues) · [🌐 产品官网](https://bingyi-liu.github.io/youshu/)
 
 </div>
 
