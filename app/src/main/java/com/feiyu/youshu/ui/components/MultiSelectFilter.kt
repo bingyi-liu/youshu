@@ -170,9 +170,11 @@ internal fun FilterDropdownContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 6.dp)
+                // 固定高度：有文字时右侧出现「×」，否则会把整条撑高几 dp 让菜单重新定位
+                .height(36.dp)
                 .clip(RoundedCornerShape(10.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
-                .padding(horizontal = 10.dp, vertical = 8.dp),
+                .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
@@ -220,26 +222,32 @@ internal fun FilterDropdownContent(
             }
         }
 
-        when {
-            options.isEmpty() -> Text(
-                "暂无$label",
-                fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-            )
+        // 结果区固定高度：菜单总高恒定，输入/清空搜索时不会因为高度变化被重新定位。
+        // 160dp ≈ 4 行，同时保证键盘弹出后整块仍能落在锚点下方
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(160.dp),
+        ) {
+            when {
+                options.isEmpty() -> Text(
+                    "暂无$label",
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                )
 
-            filtered.isEmpty() -> Text(
-                "没有匹配「${query.trim()}」的$label",
-                fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-            )
+                filtered.isEmpty() -> Text(
+                    "没有匹配「${query.trim()}」的$label",
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                )
 
-            else -> {
-                Column(
+                else -> Column(
                     Modifier
-                        .heightIn(max = 240.dp)
-                        .verticalScroll(rememberScrollState())
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
                 ) {
                     filtered.forEach { option ->
                         val checked = option in selected
@@ -280,20 +288,21 @@ internal fun FilterDropdownContent(
                         }
                     }
                 }
+            }
+        }
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.End,
-                ) {
-                    TextButton(onClick = onClear, enabled = selected.isNotEmpty()) {
-                        Text("清空", fontSize = 13.sp)
-                    }
-                    TextButton(onClick = onDone) {
-                        Text("完成", fontSize = 13.sp)
-                    }
-                }
+        // 底部操作：任何状态都显示，否则无匹配时用户没法清空/关闭
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 2.dp),
+            horizontalArrangement = Arrangement.End,
+        ) {
+            TextButton(onClick = onClear, enabled = selected.isNotEmpty()) {
+                Text("清空", fontSize = 13.sp)
+            }
+            TextButton(onClick = onDone) {
+                Text("完成", fontSize = 13.sp)
             }
         }
     }

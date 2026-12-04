@@ -16,6 +16,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import com.feiyu.youshu.ui.components.FilterDropdownContent
 import com.feiyu.youshu.ui.theme.YouShuTheme
 import com.github.takahirom.roborazzi.captureRoboImage
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.getBoundsInRoot
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -100,5 +104,49 @@ class FilterDropdownTest {
             }
         }
         rule.onRoot().captureRoboImage("build/outputs/roborazzi/16-filter-empty.png")
+    }
+
+    /**
+     * 关键回归：搜索框位置跳动的根因是菜单高度随结果数量变化，
+     * 高度一变 DropdownMenu 就会重新定位（下方放不下就翻到上方）。
+     * 三种状态（全部 / 有结果 / 无结果）菜单高度必须完全一致。
+     */
+    @Test
+    fun 三种状态高度一致() {
+        var q by androidx.compose.runtime.mutableStateOf("")
+
+
+        rule.setContent {
+            YouShuTheme {
+                Panel {
+                    FilterDropdownContent(
+                        label = "人",
+                        options = persons,
+                        selected = emptySet(),
+                        query = q,
+                        onQueryChange = {}, onToggle = {}, onClear = {}, onDone = {},
+                    )
+                }
+            }
+        }
+
+        fun measure(): Float {
+            rule.waitForIdle()
+            val b = rule.onRoot().getBoundsInRoot()
+            return (b.bottom - b.top).value
+        }
+
+        val all = measure()
+        q = "张"
+        val few = measure()
+        q = "不存在"
+        val none = measure()
+        q = ""
+        val back = measure()
+
+        println("菜单高度: 全部=$all  有结果=$few  无结果=$none  再清空=$back")
+        assertEquals("有结果时高度应一致", all, few, 0.05f)
+        assertEquals("无结果时高度应一致", all, none, 0.05f)
+        assertEquals("清空搜索后应回到原高度", all, back, 0.05f)
     }
 }
