@@ -74,16 +74,52 @@ object BackupCodec {
 
     /** 把内存文件表打成 zip */
     fun zip(files: Map<String, ByteArray>, out: OutputStream) {
-        ZipOutputStream(out).use { zos ->
+        zipStreaming(out) { sink ->
             files.forEach { (name, bytes) ->
+                sink(name, java.io.ByteArrayInputStream(bytes))
+            }
+        }
+    }
+
+    /**
+     * 流式打包：调用方通过 [sink] 逐个投喂条目（名字 + 流）。
+     * 内容用 copyTo 直接写进 ZipOutputStream，不会整份读进内存。
+     */
+    fun zipStreaming(
+        out: OutputStream,
+        block: (sink: (String, InputStream) -> Unit) -> Unit,
+    ) {
+        ZipOutputStream(out.buffered()).use { zos ->
+            block { name, input ->
                 zos.putNextEntry(ZipEntry(name))
-                zos.write(bytes)
+                input.use { it.copyTo(zos) }
                 zos.closeEntry()
             }
         }
     }
 
-    /** 解出 zip 全部条目（跳过目录项），文件名 → 内容 */
+    /**
+     * 流式解压：逐个条目回调，**不把整个包读进内存**。
+     *
+     * 调用方在 [sink] 里必须把 [InputStream] 消费完（例如 copyTo 到文件）；
+     * 返回后该流即关闭。适合图片这类大条目——内存占用只有一个 8KB 缓冲区。
+     *
+     * 需要全部内容进内存的小包（如测试、单文件）继续用 [unzip]。
+     */
+    fun unzipStreaming(input: InputStream, sink: (String, InputStream) -> Unit) {
+        java.io.BufferedInputStream(input).use { buffered ->
+            ZipInputStream(buffered).use { zis ->
+                var e = zis.nextEntry
+                while (e != null) {
+                    if (!e.isDirectory) sink(e.name, zis)
+                    zis.closeEntry()
+                    e = zis.nextEntry
+                }
+            }
+        }
+    }
+
+    /** 解出 zip 全部条目（跳过目录项），文件名 → 内容。小包用；大包用 [unzipStreaming]。 */
     fun unzip(input: InputStream): Map<String, ByteArray> {
         val result = LinkedHashMap<String, ByteArray>()
         ZipInputStream(input).use { zis ->

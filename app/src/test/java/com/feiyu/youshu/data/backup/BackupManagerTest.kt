@@ -137,6 +137,23 @@ class BackupManagerTest {
     }
 
     @Test
+    fun `连续导出只保留最新一份备份`() = runBlocking {
+        store.insertAll(listOf(gift))
+        val dir = File(context.cacheDir, "backup")
+        dir.deleteRecursively()
+
+        val first = manager.exportZip()
+        Thread.sleep(1100)              // 文件名带秒级时间戳，隔开一秒
+        val second = manager.exportZip()
+
+        val remaining = dir.listFiles()?.map { it.name }.orEmpty()
+        println("[导出] cache 内备份文件: " + remaining.joinToString())
+        assertEquals("不应堆积多份备份", 1, remaining.size)
+        assertTrue("应保留最新一份", remaining.contains(second.name))
+        assertTrue("旧的应被清掉", !remaining.contains(first.name))
+    }
+
+    @Test
     fun `重复导入同一份备份是幂等的`() = runBlocking {
         store.insertAll(listOf(lending, gift))
         val zip = manager.exportZip()
