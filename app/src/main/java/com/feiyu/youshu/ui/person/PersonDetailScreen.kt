@@ -25,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import com.feiyu.youshu.ui.components.givenName
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -107,9 +108,10 @@ fun PersonDetailContent(
             IconButton(onClick = onBack) {
                 Icon(Icons.Outlined.ArrowBack, contentDescription = "返回")
             }
+            // 头像显示姓氏首字，旁边的标签显示名 —— 去掉姓氏后信息仍完整
             Box(
                 Modifier
-                    .size(36.dp)
+                    .size(38.dp)
                     .clip(CircleShape)
                     .background(Brush.linearGradient(toneForPerson(state.person).palette)),
                 contentAlignment = Alignment.Center,
@@ -118,11 +120,25 @@ fun PersonDetailContent(
                     state.person.take(1),
                     color = androidx.compose.ui.graphics.Color.White,
                     fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = FontWeight.SemiBold,
                 )
             }
             Spacer(Modifier.width(10.dp))
-            Text(state.person, style = MaterialTheme.typography.titleMedium)
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer)
+                    .padding(horizontal = 12.dp, vertical = 5.dp),
+            ) {
+                Text(
+                    givenName(state.person),
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                )
+            }
         }
 
         // 上方：左右两张卡，分别统计人情与借贷

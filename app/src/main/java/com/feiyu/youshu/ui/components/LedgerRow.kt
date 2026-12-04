@@ -105,7 +105,7 @@ fun LedgerRow(
             MoneyFlowIcon(outgoing = outgoing, size = iconSize)
             Spacer(Modifier.width(iconGap))
 
-            // 左组：人名 + 收支标签 + 事由标签（宽度受限时人名先省略）
+            // 左组：人名（固定宽度保证标签列对齐）+ 收支标签 + 事由标签
             Row(
                 modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically,
@@ -117,13 +117,14 @@ fun LedgerRow(
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    // 固定宽度：2 字名与 3 字名混排时，后面的标签/事由才会纵向对齐
                     modifier = Modifier
+                        .width(52.dp)
                         .then(
                             if (onTitleClick != null) {
                                 Modifier
                                     .clip(RoundedCornerShape(4.dp))
                                     .clickable(onClick = onTitleClick)
-                                    .padding(horizontal = 1.dp)
                             } else Modifier
                         ),
                 )
