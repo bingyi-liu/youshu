@@ -4,287 +4,665 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>往来有数 · 人情往来与借贷记录</title>
-<meta name="description" content="往来有数是一款离线优先的人情往来与借贷记录应用，收礼送礼、借出借入、凭证留档，数据只存本机。">
+<meta name="description" content="往来有数是一款离线优先的人情往来与借贷记录应用。收礼送礼、借出借入、凭证留档，数据只存本机。">
+<meta property="og:title" content="往来有数 · 人情往来与借贷记录">
+<meta property="og:description" content="收礼送礼、借出借入、凭证留档。没有账号，没有云同步，数据只存本机。">
+<meta property="og:type" content="website">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
   :root {
+    --ink: #0F1419;
+    --ink-2: #44505F;
+    --muted: #66707F;
+    --page: #FFFFFF;
+    --wash: #F7F9FA;
     --green: #279E80;
-    --green-deep: #1E8A6F;
-    --green-tint: #E1F3EE;
-    --ink: #101421;
-    --ink-2: #3A4354;
-    --muted: #818BA0;
-    --page: #F4F6FA;
-    --card: #FFFFFF;
-    --line: #E6EBF2;
-    --red: #E2624B;
-    --radius: 20px;
+    --green-deep: #1B7A62;
+    --green-tint: #E9F5F1;
+    --red: #C74754;
+    --line: #E4E9EE;
+    --line-soft: #EFF3F6;
+
+    --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+            "Microsoft YaHei", "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
+  html { scroll-behavior: smooth; }
+
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
-                 "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-    background: var(--page);
+    font-family: var(--font);
     color: var(--ink);
-    line-height: 1.6;
+    background: var(--page);
+    line-height: 1.7;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  img { max-width: 100%; display: block; }
+  a { color: inherit; }
 
-  /* ---------- Hero ---------- */
-  .hero {
-    padding: 96px 0 72px;
-    text-align: center;
-    background:
-      radial-gradient(900px 420px at 50% -10%, rgba(39,158,128,.13), transparent 70%),
-      var(--page);
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 28px;
   }
 
-  .logo {
-    width: 88px; height: 88px;
-    border-radius: 22px;
-    background: #fff;
-    box-shadow: 0 10px 30px rgba(16,20,33,.08);
-    display: inline-flex; align-items: center; justify-content: center;
-    margin-bottom: 26px;
+  /* ============ 顶部导航 ============ */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255, 255, 255, .88);
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    border-bottom: 1px solid var(--line-soft);
   }
-  .logo svg { width: 64px; height: 64px; }
-
-  .hero h1 {
-    font-size: clamp(38px, 6vw, 60px);
-    font-weight: 800;
-    letter-spacing: -1px;
-    line-height: 1.1;
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 62px;
   }
-
-  .hero .slogan {
-    margin-top: 16px;
-    font-size: clamp(16px, 2.2vw, 20px);
+  .nav img { width: 28px; height: 28px; border-radius: 7px; }
+  .nav .name { font-weight: 700; font-size: 15px; letter-spacing: -.2px; }
+  .nav .spacer { flex: 1; }
+  .nav a.link {
+    font-size: 14px;
     color: var(--ink-2);
+    text-decoration: none;
+    transition: color .15s;
+  }
+  .nav a.link:hover { color: var(--green-deep); }
+  .nav .repo {
+    font-size: 13.5px;
     font-weight: 500;
+    color: var(--green-deep);
+    text-decoration: none;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 14px;
+    transition: border-color .15s, background .15s;
+  }
+  .nav .repo:hover { border-color: var(--green); background: var(--green-tint); }
+
+  /* ============ Hero ============ */
+  .hero {
+    padding: 62px 0 84px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.05fr .95fr;
+    gap: 48px;
+    align-items: center;
+  }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    color: var(--green-deep);
+    margin-bottom: 22px;
+  }
+  h1 {
+    font-size: clamp(44px, 6.4vw, 74px);
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -.045em;
+  }
+  .lede {
+    margin-top: 26px;
+    font-size: clamp(16px, 1.6vw, 18px);
+    color: var(--ink-2);
+    max-width: 30em;
+    line-height: 1.75;
   }
 
-  .hero .tags {
-    margin-top: 18px;
-    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+  .facts {
+    margin-top: 34px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 26px;
+    font-size: 14px;
+    color: var(--ink-2);
   }
-  .hero .tags span {
-    font-size: 13px;
-    color: var(--green-deep);
-    background: var(--green-tint);
-    padding: 5px 13px;
-    border-radius: 999px;
+  .facts span { display: inline-flex; align-items: center; gap: 7px; }
+  .facts span::before {
+    content: "";
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
   }
 
   .cta {
-    margin-top: 38px;
-    display: flex; flex-wrap: wrap; gap: 14px; justify-content: center;
+    margin-top: 40px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
   }
   .btn {
-    display: inline-flex; align-items: center; gap: 9px;
-    padding: 15px 30px;
-    border-radius: 999px;
-    font-size: 16px; font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 15.5px;
+    font-weight: 600;
     text-decoration: none;
-    transition: transform .18s ease, box-shadow .18s ease;
+    border-radius: 12px;
+    padding: 14px 26px;
+    transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
   }
-  .btn-primary {
-    background: linear-gradient(120deg, #41B99A, #2AA889);
+  .btn-solid {
+    background: var(--green-deep);
     color: #fff;
-    box-shadow: 0 10px 26px rgba(42,168,137,.32);
+    box-shadow: 0 8px 20px -8px rgba(27, 122, 98, .5);
   }
-  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(42,168,137,.4); }
-  .btn-ghost {
-    background: #fff; color: var(--ink-2);
+  .btn-solid:hover {
+    background: #16634F;
+    transform: translateY(-1px);
+    box-shadow: 0 14px 26px -10px rgba(27, 122, 98, .58);
+  }
+  .btn-line {
+    color: var(--ink);
     border: 1px solid var(--line);
+    background: #fff;
   }
-  .btn-ghost:hover { border-color: #cfd8e3; }
+  .btn-line:hover { border-color: var(--muted); }
+  .btn-note {
+    font-size: 13px;
+    color: var(--muted);
+    margin-left: 4px;
+  }
 
-  /* ---------- Section ---------- */
-  section { padding: 76px 0; }
-  section.alt { background: #fff; }
+  /* 手机截图 */
+  .demo {
+    position: relative;
+    justify-self: center;
+  }
+  .demo::before {
+    content: "";
+    position: absolute;
+    inset: -36px -36px auto auto;
+    width: 320px; height: 320px;
+    background: radial-gradient(circle, rgba(39, 158, 128, .12), transparent 68%);
+    pointer-events: none;
+  }
+  .phone {
+    position: relative;
+    width: 316px;
+    border-radius: 30px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--line);
+    box-shadow:
+      0 2px 4px rgba(15, 20, 25, .04),
+      0 26px 54px -18px rgba(15, 20, 25, .26);
+    animation: float 7s ease-in-out infinite;
+  }
+  .phone img { width: 100%; }
+  .demo figcaption {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
 
-  .sec-head { text-align: center; margin-bottom: 46px; }
-  .sec-head h2 {
-    font-size: clamp(26px, 3.6vw, 34px);
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-9px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .phone { animation: none; }
+    html { scroll-behavior: auto; }
+  }
+
+  /* ============ 通用区块 ============ */
+  section { padding: 92px 0; }
+  .band { background: var(--wash); border-block: 1px solid var(--line-soft); }
+
+  .sec-title {
+    font-size: clamp(28px, 3.4vw, 40px);
     font-weight: 800;
-    letter-spacing: -.5px;
+    letter-spacing: -.035em;
+    line-height: 1.2;
   }
-  .sec-head p { margin-top: 12px; color: var(--muted); font-size: 15px; }
+  .sec-lede {
+    margin-top: 14px;
+    font-size: 16px;
+    color: var(--muted);
+    max-width: 34em;
+  }
 
-  /* ---------- Compare ---------- */
-  .compare {
+  /* ============ 痛点 ============ */
+  .pain {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 20px;
+    gap: 56px;
+    align-items: start;
   }
-  .compare > div {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 30px;
+  .quote {
+    font-size: clamp(20px, 2.3vw, 26px);
+    font-weight: 600;
+    line-height: 1.55;
+    letter-spacing: -.02em;
   }
-  .compare h3 {
-    font-size: 18px; margin-bottom: 18px; font-weight: 700;
-    display: flex; align-items: center; gap: 9px;
+  .quote::before {
+    content: "";
+    display: block;
+    width: 44px; height: 3px;
+    background: var(--green);
+    margin-bottom: 24px;
+    border-radius: 2px;
   }
-  .compare ul { list-style: none; display: grid; gap: 13px; }
-  .compare li { display: flex; gap: 10px; font-size: 14.5px; color: var(--ink-2); }
-  .compare .no li::before { content: "✕"; color: #C2CBD4; font-weight: 700; }
-  .compare .yes { border-color: #cfe9e1; }
-  .compare .yes li::before { content: "✓"; color: var(--green); font-weight: 700; }
-
-  /* ---------- Features ---------- */
-  .features {
+  .quote small {
+    display: block;
+    margin-top: 20px;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--muted);
+    letter-spacing: 0;
+  }
+  .pain-list { display: grid; gap: 0; }
+  .pain-list div {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: 92px 1fr;
     gap: 20px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 15px;
+    color: var(--ink-2);
   }
-  .feature {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 30px;
+  .pain-list div:last-child { border-bottom: 0; }
+  .pain-list b {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: .02em;
+    padding-top: 3px;
   }
-  .feature .ico {
-    width: 44px; height: 44px; border-radius: 13px;
+  .pain-list .fix b { color: var(--green-deep); }
+
+  /* ============ 模块（图文交替） ============ */
+  .module {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 68px;
+    align-items: center;
+    padding: 64px 0;
+  }
+  .module + .module { border-top: 1px solid var(--line-soft); }
+  .module.flip .module-text { order: 2; }
+
+  .module-tag {
+    display: inline-block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--green-deep);
     background: var(--green-tint);
-    display: flex; align-items: center; justify-content: center;
+    border-radius: 6px;
+    padding: 4px 10px;
     margin-bottom: 18px;
   }
-  .feature .ico svg { width: 22px; height: 22px; stroke: var(--green); fill: none; stroke-width: 2; }
-  .feature h3 { font-size: 18px; margin-bottom: 12px; font-weight: 700; }
-  .feature ul { list-style: none; display: grid; gap: 9px; }
-  .feature li {
-    font-size: 14px; color: var(--ink-2);
-    padding-left: 16px; position: relative;
+  .module h3 {
+    font-size: clamp(24px, 2.8vw, 32px);
+    font-weight: 800;
+    letter-spacing: -.03em;
+    line-height: 1.25;
   }
-  .feature li::before {
-    content: ""; position: absolute; left: 0; top: 9px;
-    width: 5px; height: 5px; border-radius: 50%; background: var(--green);
+  .module p.desc {
+    margin-top: 16px;
+    font-size: 15.5px;
+    color: var(--ink-2);
+    max-width: 32em;
+  }
+  .cap { list-style: none; margin-top: 26px; display: grid; gap: 13px; }
+  .cap li {
+    position: relative;
+    padding-left: 22px;
+    font-size: 14.5px;
+    color: var(--ink-2);
+  }
+  .cap li::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 10px;
+    width: 9px; height: 2px;
+    background: var(--green);
+    border-radius: 1px;
+  }
+  .cap b { color: var(--ink); font-weight: 600; }
+
+  .shot-pair {
+    display: flex;
+    gap: 18px;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .shot-pair .phone {
+    width: 224px;
+    border-radius: 24px;
+    animation: none;
+    box-shadow: 0 18px 38px -16px rgba(15, 20, 25, .22);
+  }
+  .shot-pair .phone.tall { margin-top: 34px; }
+
+  /* ============ 更多能力 ============ */
+  .grid-3 {
+    margin-top: 52px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--line-soft);
+    border: 1px solid var(--line-soft);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .grid-3 > div {
+    background: #fff;
+    padding: 28px 26px;
+  }
+  .grid-3 h4 {
+    font-size: 15.5px;
+    font-weight: 700;
+    margin-bottom: 9px;
+    letter-spacing: -.01em;
+  }
+  .grid-3 p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.65;
   }
 
-  /* ---------- Screenshots ---------- */
-  .shots {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: 22px;
+  /* ============ 截图滚动 ============ */
+  .strip {
+    margin-top: 48px;
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 8px 28px 26px;
+    margin-inline: -28px;
+    -webkit-overflow-scrolling: touch;
   }
-  .shot { text-align: center; }
-  .shot img {
+  .strip::-webkit-scrollbar { height: 6px; }
+  .strip::-webkit-scrollbar-thumb {
+    background: var(--line);
+    border-radius: 3px;
+  }
+  .strip figure {
+    flex: 0 0 auto;
+    width: 232px;
+    scroll-snap-align: start;
+  }
+  .strip img {
     width: 100%;
     border-radius: 18px;
     border: 1px solid var(--line);
-    box-shadow: 0 12px 30px rgba(16,20,33,.07);
-    display: block;
+    box-shadow: 0 12px 26px -14px rgba(15, 20, 25, .2);
   }
-  .shot span {
-    display: block; margin-top: 12px;
-    font-size: 13px; color: var(--muted);
-  }
-
-  /* ---------- Privacy ---------- */
-  .privacy-table {
-    width: 100%;
-    border-collapse: collapse;
-    background: var(--card);
-    border-radius: var(--radius);
-    overflow: hidden;
-    border: 1px solid var(--line);
-  }
-  .privacy-table th, .privacy-table td {
-    padding: 16px 22px;
-    text-align: left;
-    font-size: 14.5px;
-    border-bottom: 1px solid var(--line);
-  }
-  .privacy-table th {
-    width: 180px;
-    color: var(--ink);
-    font-weight: 600;
-    background: #FAFCFE;
-  }
-  .privacy-table td { color: var(--ink-2); }
-  .privacy-table tr:last-child th, .privacy-table tr:last-child td { border-bottom: 0; }
-
-  /* ---------- Footer ---------- */
-  footer {
-    padding: 54px 0;
-    text-align: center;
+  .strip figcaption {
+    margin-top: 12px;
+    font-size: 12.5px;
     color: var(--muted);
-    font-size: 13.5px;
-    border-top: 1px solid var(--line);
+    text-align: center;
   }
-  footer a { color: var(--green-deep); text-decoration: none; }
-  footer a:hover { text-decoration: underline; }
-  footer .links { margin-bottom: 18px; display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; }
 
-  @media (max-width: 720px) {
-    .compare { grid-template-columns: 1fr; }
-    .hero { padding: 64px 0 52px; }
-    section { padding: 56px 0; }
+  /* ============ 隐私 ============ */
+  .privacy-grid {
+    display: grid;
+    grid-template-columns: .9fr 1.1fr;
+    gap: 64px;
+    align-items: start;
+  }
+  .no-list { list-style: none; display: grid; gap: 0; }
+  .no-list li {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    gap: 16px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 14.5px;
+    color: var(--ink-2);
+  }
+  .no-list li:first-child { padding-top: 0; }
+  .no-list li:last-child { border-bottom: 0; }
+  .no-list .x {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: #FBEDEF;
+    color: var(--red);
+    font-size: 12px;
+    line-height: 22px;
+    text-align: center;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .no-list b { display: block; color: var(--ink); font-weight: 600; margin-bottom: 3px; }
+
+  /* ============ 下载 ============ */
+  .download {
+    text-align: center;
+    padding: 96px 0;
+  }
+  .download h2 {
+    font-size: clamp(28px, 3.6vw, 42px);
+    font-weight: 800;
+    letter-spacing: -.035em;
+  }
+  .download p.lede { margin: 16px auto 0; text-align: center; }
+  .dl-actions {
+    margin-top: 38px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: center;
+  }
+  .dl-meta {
+    margin-top: 30px;
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    justify-content: center;
+  }
+  .dl-meta code {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-2);
+    background: var(--wash);
+    border: 1px solid var(--line-soft);
+    border-radius: 5px;
+    padding: 2px 7px;
+  }
+  .steps {
+    margin-top: 44px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    text-align: left;
+    max-width: 780px;
+    margin-inline: auto;
+  }
+  .steps div {
+    border-top: 2px solid var(--green-tint);
+    padding-top: 14px;
+  }
+  .steps h5 {
+    font-size: 13.5px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .steps p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* ============ Footer ============ */
+  footer {
+    border-top: 1px solid var(--line-soft);
+    padding: 46px 0 54px;
+    background: var(--wash);
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .foot .links { display: flex; flex-wrap: wrap; gap: 22px; }
+  .foot a { text-decoration: none; transition: color .15s; }
+  .foot a:hover { color: var(--green-deep); }
+
+  /* ============ 响应式 ============ */
+  @media (max-width: 940px) {
+    .hero-grid, .pain, .module, .privacy-grid {
+      grid-template-columns: 1fr;
+      gap: 44px;
+    }
+    .phone { width: 268px; }
+    .module.flip .module-text { order: 0; }
+    .grid-3 { grid-template-columns: repeat(2, 1fr); }
+    .hero { padding: 60px 0 72px; }
+    section { padding: 68px 0; }
+    .steps { grid-template-columns: 1fr; gap: 18px; }
+  }
+
+  @media (max-width: 620px) {
+    .wrap { padding: 0 20px; }
+    .nav .link { display: none; }
+    .grid-3 { grid-template-columns: 1fr; }
+    .shot-pair .phone { width: 168px; }
+    .shot-pair { gap: 12px; }
+    .strip { padding-inline: 20px; margin-inline: -20px; }
+    .strip figure { width: 190px; }
+    .pain-list div { grid-template-columns: 1fr; gap: 4px; }
+    .foot { flex-direction: column; align-items: flex-start; }
   }
 </style>
 </head>
 <body>
 
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <img src="icon.svg" alt="">
+    <span class="name">往来有数</span>
+    <span class="spacer"></span>
+    <a class="link" href="#features">功能</a>
+    <a class="link" href="#privacy">隐私</a>
+    <a class="link" href="#download">下载</a>
+    <a class="repo" href="https://gitee.com/liubingyi_frank/youshu">源码</a>
+  </div>
+</nav>
+
 <header class="hero">
-  <div class="wrap">
-    <div class="logo">
-      <!-- 金钱树：与 App 图标同源 -->
-      <svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
-        <path d="M472 420h80c-20 204 4 360 64 484l60 44q24 28-12 28h-196q-36 0-8-28l52-48c-16-136-32-272-40-480z" fill="#B9804F"/>
-        <path d="M512 280C436 112 284 48 176 100q-24 12 0 28c108 32 204 104 256 180-148-84-312-28-380 128q-12 28 16 16c124-72 232-84 348-76-180 28-264 156-272 292q0 32 24 8c108-104 212-176 344-228 132 52 236 124 344 228q24 24 24-8c-8-136-92-264-272-292 116-8 224 4 348 76q28 12 16-16c-68-156-232-212-380-128 52-76 148-148 256-180q24-16 0-28c-108-52-260 12-336 180z" fill="#62A84D"/>
-        <path d="M512 280c76-168 228-232 336-180q24 12 0 28c-108 32-204 104-256 180 148-84 312-28 380 128q12 28-16 16c-124-72-232-84-348-76 180 28 264 156 272 292q0 32-24 8c-108-104-212-176-344-228z" fill="#358567"/>
-      </svg>
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Android · 离线记账</div>
+      <h1>人情往来<br>记成一本账</h1>
+      <p class="lede">
+        婚礼随了多少、借出去的钱还了没有。收礼送礼、借出借入、凭证留档，
+        全部记在本地，不经过任何服务器。
+      </p>
+
+      <div class="facts">
+        <span>数据只存本机</span>
+        <span>没有账号</span>
+        <span>零广告零追踪</span>
+        <span>MIT 开源</span>
+      </div>
+
+      <div class="cta">
+        <a class="btn btn-solid" href="https://gitee.com/liubingyi_frank/youshu/releases/latest">
+          下载 Android 版
+        </a>
+        <a class="btn btn-line" href="https://github.com/bingyi-liu/youshu">GitHub</a>
+        <span class="btn-note">免费 · 无付费墙</span>
+      </div>
     </div>
 
-    <h1>往来有数</h1>
-    <p class="slogan">人情往来与借贷记录，收送借还一目了然</p>
-
-    <div class="tags">
-      <span>离线优先</span>
-      <span>数据只存本机</span>
-      <span>零广告零追踪</span>
-      <span>开源免费</span>
-    </div>
-
-    <div class="cta">
-      <a class="btn btn-primary" href="https://gitee.com/liubingyi_frank/youshu/releases/latest">
-        下载 Android 版
-      </a>
-      <a class="btn btn-ghost" href="https://gitee.com/liubingyi_frank/youshu">查看源码</a>
-    </div>
+    <figure class="demo">
+      <div class="phone">
+        <img src="screenshots/01-home.png" alt="往来有数首页：人情净额与借贷余额概览">
+      </div>
+      <figcaption>首页：人情净额与借贷余额一屏看完</figcaption>
+    </figure>
   </div>
 </header>
 
-<section class="alt">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2>为什么做这个</h2>
-      <p>婚礼随了多少、借出去的钱还了没有，年底一对账全是糊涂账</p>
+<section>
+  <div class="wrap pain">
+    <div class="quote">
+      随礼时在微信里发个红包就过去了，等到年底想对账，
+      翻半天聊天记录也找不出谁随了多少。
+      <small>通用记账 App 把人情和借贷混进消费分类里，越记越乱。</small>
     </div>
 
-    <div class="compare">
-      <div class="no">
-        <h3>通用记账 App</h3>
-        <ul>
-          <li>人情和借贷混在消费分类里</li>
-          <li>借贷中心放进付费墙</li>
-          <li>强制注册账号、数据传上云</li>
-          <li>夹带广告与理财推荐</li>
+    <div class="pain-list">
+      <div>
+        <b>通用记账</b>
+        <span>人情、借贷和买菜加油挤在同一套分类里，统计出来的数字没有意义。</span>
+      </div>
+      <div>
+        <b>云同步</b>
+        <span>记录要先注册账号、上传服务器，才能在不同设备上看到。</span>
+      </div>
+      <div>
+        <b>付费墙</b>
+        <span>借贷管理、导出备份这类核心功能，往往要开会员才能用。</span>
+      </div>
+      <div class="fix">
+        <b>往来有数</b>
+        <span>只做人情与借贷两件事，全部功能免费，数据留在你自己手机上。</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="features">
+  <div class="wrap">
+    <div class="sec-title">两件事，各自做完整</div>
+    <p class="sec-lede">不是把功能堆在首页，而是把两个场景的账都算清楚。</p>
+
+    <div class="module">
+      <div class="module-text">
+        <span class="module-tag">人情往来</span>
+        <h3>收了多少、送了多少，<br>一眼看到净额</h3>
+        <p class="desc">
+          收礼与送礼分开记，事由从结婚、满月、乔迁里选，也可以自己加。
+          点任意人名进入专属页面，和你有关的全部往来都在那里。
+        </p>
+        <ul class="cap">
+          <li><b>事由可自定义</b>：内置结婚、满月、乔迁、寿宴、升学、白事、压岁、节日</li>
+          <li><b>按事由分布</b>的环形图，按时间排布的双向柱状图</li>
+          <li><b>类型、人、事由、时间</b>四维筛选，人名单支持输入搜索</li>
         </ul>
       </div>
-      <div class="yes">
-        <h3>往来有数</h3>
-        <ul>
-          <li>只做人情与借贷两件事，做透</li>
-          <li>全部功能免费，无付费墙</li>
-          <li>没有账号，数据只存本机</li>
-          <li>开源可审计，零广告零追踪</li>
+      <div class="shot-pair">
+        <div class="phone"><img src="screenshots/02-gift-ledger.png" alt="人情流水列表"></div>
+        <div class="phone tall"><img src="screenshots/03-gift-stats.png" alt="人情统计图表"></div>
+      </div>
+    </div>
+
+    <div class="module flip">
+      <div class="module-text">
+        <span class="module-tag">借贷记录</span>
+        <h3>借出、借入、还我、我还<br>余额自动算</h3>
+        <p class="desc">
+          四种状态覆盖完整链路，部分还款就单独记一条。
+          按人汇总余额，正数是别人欠你，负数是你要还。
+        </p>
+        <ul class="cap">
+          <li><b>逾期提醒</b>：填了应还日期，过期未还的在首页横幅与流水行标红</li>
+          <li><b>借据留档</b>：转账截图、借条照片随记录保存，最多 9 张</li>
+          <li><b>余额明细</b>看得到每一笔是怎么加起来的，不是只有一个数字</li>
         </ul>
+      </div>
+      <div class="shot-pair">
+        <div class="phone"><img src="screenshots/04-loan-ledger.png" alt="借贷流水列表"></div>
+        <div class="phone tall"><img src="screenshots/07-person.png" alt="按人的往来详情"></div>
       </div>
     </div>
   </div>
@@ -292,111 +670,136 @@
 
 <section>
   <div class="wrap">
-    <div class="sec-head">
-      <h2>核心能力</h2>
-      <p>两个模块，各自完整</p>
-    </div>
+    <div class="sec-title">还顺手做了这些</div>
+    <p class="sec-lede">记账之外，用起来不别扭的那些细节。</p>
 
-    <div class="features">
-      <div class="feature">
-        <div class="ico">
-          <svg viewBox="0 0 24 24"><path d="M12 3v13m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
-        </div>
-        <h3>人情往来</h3>
-        <ul>
-          <li>收礼 / 送礼分开记录，净额实时统计</li>
-          <li>事由预设：结婚、满月、乔迁、寿宴等，可自定义</li>
-          <li>点任意人名进入专属页面，看清与 TA 的全部往来</li>
-          <li>类型 + 人 + 事由 + 时间，任意组合筛选</li>
-          <li>按事由分布环形图、按时间双向柱状图、按人排行</li>
-        </ul>
+    <div class="grid-3">
+      <div>
+        <h4>凭证图片</h4>
+        <p>从相册选图，自动压缩到 1600px 长边再存，不会把手机塞满。</p>
       </div>
-
-      <div class="feature">
-        <div class="ico">
-          <svg viewBox="0 0 24 24"><path d="M12 21V8m0 0L8 12m4-4l4 4M5 3h14"/></svg>
-        </div>
-        <h3>借贷记录</h3>
-        <ul>
-          <li>借出、借入、还我、我还，四种状态完整追踪</li>
-          <li>部分还款天然支持，每笔单独记一条</li>
-          <li>填了应还日期后，逾期者首页横幅与红色标签提醒</li>
-          <li>按人计算余额，正数是别人欠我，负数是我欠别人</li>
-          <li>借据、转账截图随记录留档，最多 9 张</li>
-        </ul>
+      <div>
+        <h4>ZIP 备份</h4>
+        <p>记录与全部凭证图片打成压缩包，换手机时导入即可，按 id 覆盖不重复。</p>
       </div>
-
-      <div class="feature">
-        <div class="ico">
-          <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
-        </div>
-        <h3>顺手好用</h3>
-        <ul>
-          <li>左右滑动或在顶部切换，流水与统计秒切</li>
-          <li>点任意流水直接编辑，可增删凭证</li>
-          <li>所有删除都需二次确认</li>
-          <li>深色模式跟随系统</li>
-          <li>ZIP 一键备份，含全部凭证图片</li>
-        </ul>
+      <div>
+        <h4>深色模式</h4>
+        <p>跟随系统切换，深色下也在认真调过对比度，不是简单反色。</p>
+      </div>
+      <div>
+        <h4>滑动手势</h4>
+        <p>流水与统计之间左右滑动切换，顶部也能点。</p>
+      </div>
+      <div>
+        <h4>删除必确认</h4>
+        <p>每一次删除都有二次确认弹窗，写清楚删掉之后会影响什么。</p>
+      </div>
+      <div>
+        <h4>内置更新</h4>
+        <p>检查更新会校验 SHA-256，并支持 Gitee 与 GitHub 双源回退。</p>
       </div>
     </div>
   </div>
 </section>
 
-<section class="alt">
+<section class="band">
   <div class="wrap">
-    <div class="sec-head">
-      <h2>界面预览</h2>
-      <p>干净、克制、信息密度刚好</p>
-    </div>
+    <div class="sec-title">界面</div>
+    <p class="sec-lede">干净、克制，信息密度刚好。左右滑动查看。</p>
 
-    <div class="shots">
-      <div class="shot">
-        <img src="screenshots/01-home.png" alt="首页概览">
-        <span>首页</span>
-      </div>
-      <div class="shot">
-        <img src="screenshots/02-gift-ledger.png" alt="人情流水">
-        <span>人情流水</span>
-      </div>
-      <div class="shot">
-        <img src="screenshots/03-gift-stats.png" alt="人情统计">
-        <span>人情统计</span>
-      </div>
-      <div class="shot">
-        <img src="screenshots/05-loan-stats.png" alt="借贷统计">
-        <span>借贷统计</span>
-      </div>
+    <div class="strip">
+      <figure><img src="screenshots/10-entry.png" alt="记一笔"><figcaption>记一笔</figcaption></figure>
+      <figure><img src="screenshots/09-detail.png" alt="流水详情"><figcaption>流水详情</figcaption></figure>
+      <figure><img src="screenshots/05-loan-stats.png" alt="借贷统计"><figcaption>借贷统计</figcaption></figure>
+      <figure><img src="screenshots/12-occasions.png" alt="事由管理"><figcaption>事由管理</figcaption></figure>
+      <figure><img src="screenshots/06-mine.png" alt="我的"><figcaption>备份与设置</figcaption></figure>
+      <figure><img src="screenshots/08-about.png" alt="关于"><figcaption>关于</figcaption></figure>
     </div>
   </div>
 </section>
 
-<section>
-  <div class="wrap">
-    <div class="sec-head">
-      <h2>隐私</h2>
-      <p>没有服务器，就没有数据泄露的可能</p>
+<section id="privacy">
+  <div class="wrap privacy-grid">
+    <div>
+      <div class="sec-title">我们不做的事</div>
+      <p class="sec-lede">
+        一个记账 App 不需要知道你叫什么、住在哪、把钱花在了什么地方。
+      </p>
     </div>
 
-    <table class="privacy-table">
-      <tr><th>网络请求</th><td>只有「检查更新」会联网，且只访问配置的官方仓库</td></tr>
-      <tr><th>数据存储</th><td>全部存于应用私有目录，不经过任何服务器</td></tr>
-      <tr><th>账号</th><td>没有登录、没有注册、没有云同步</td></tr>
-      <tr><th>统计追踪</th><td>无埋点、无第三方 SDK、无广告</td></tr>
-      <tr><th>权限</th><td>仅网络与安装包安装权限，不申请存储、通讯录、位置</td></tr>
-    </table>
+    <ul class="no-list">
+      <li>
+        <span class="x">✕</span>
+        <div><b>不注册账号</b>打开就能用，没有手机号、没有验证码。</div>
+      </li>
+      <li>
+        <span class="x">✕</span>
+        <div><b>不同步到云端</b>没有服务器，也就没有服务器被拖库这回事。</div>
+      </li>
+      <li>
+        <span class="x">✕</span>
+        <div><b>不埋点统计</b>没有第三方分析 SDK，不记录你点了哪里。</div>
+      </li>
+      <li>
+        <span class="x">✕</span>
+        <div><b>不申请多余权限</b>只要网络和安装权限，不碰通讯录、位置、存储。</div>
+      </li>
+      <li>
+        <span class="x">✕</span>
+        <div><b>不夹带广告</b>没有开屏、没有信息流、没有理财推荐。</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap download" id="download">
+    <h2>下载安装</h2>
+    <p class="lede" style="max-width:34em">
+      Android 7.0 及以上。国内用 Gitee 更快，GitHub 作为备用。
+    </p>
+
+    <div class="dl-actions">
+      <a class="btn btn-solid" href="https://gitee.com/liubingyi_frank/youshu/releases/latest">
+        从 Gitee 下载
+      </a>
+      <a class="btn btn-line" href="https://github.com/bingyi-liu/youshu/releases/latest">
+        从 GitHub 下载
+      </a>
+    </div>
+
+    <div class="dl-meta">
+      <span>最新版本 <code>1.0.2</code></span>
+      <span>约 <code>11.6 MB</code></span>
+      <span>需 <code>Android 7.0+</code></span>
+    </div>
+
+    <div class="steps">
+      <div>
+        <h5>下载 APK</h5>
+        <p>在手机上打开下载链接，保存安装包。</p>
+      </div>
+      <div>
+        <h5>允许安装</h5>
+        <p>首次安装时，系统会提示允许来自此来源的应用。</p>
+      </div>
+      <div>
+        <h5>直接使用</h5>
+        <p>打开即可记账，不需要登录。App 内可检查更新。</p>
+      </div>
+    </div>
   </div>
 </section>
 
 <footer>
-  <div class="wrap">
+  <div class="wrap foot">
+    <span>往来有数 · 让每一笔往来都有据可查</span>
     <div class="links">
       <a href="https://gitee.com/liubingyi_frank/youshu">Gitee</a>
       <a href="https://github.com/bingyi-liu/youshu">GitHub</a>
-      <a href="https://gitee.com/liubingyi_frank/youshu/releases/latest">下载</a>
+      <a href="https://gitee.com/liubingyi_frank/youshu/releases">更新记录</a>
       <a href="https://gitee.com/liubingyi_frank/youshu/blob/master/LICENSE">MIT 协议</a>
     </div>
-    <p>往来有数 · 让每一笔往来都有据可查</p>
   </div>
 </footer>
 
