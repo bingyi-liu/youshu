@@ -13,7 +13,14 @@ captures/
 # CI 调试日志
 job.log
 *.log
+runid.txt
+rel_id.txt
+rel_check.json
 
 # 构建产物不入库
-release/*.apk
+release/
 *.apk
+*.aab
+
+# 截图测试产物（docs/ 下的是手动同步的正式素材，不在此列）
+app/build/outputs/roborazzi/
